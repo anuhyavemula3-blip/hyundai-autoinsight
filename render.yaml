@@ -1,24 +1,23 @@
-# Render Blueprint: one Docker web service with a persistent disk for SQLite + uploaded PDFs.
+# Render Blueprint (free tier): one Docker web service. Render's free disk is ephemeral, so the database
+# (accounts, chats, indexed passages AND the uploaded PDFs) lives in a free external Postgres via DATABASE_URL.
 services:
   - type: web
     name: hyundai-autoinsight
     runtime: docker
-    plan: starter            # a persistent disk needs a paid instance; see docs/DEPLOYMENT.md for the free alternative
+    plan: free
     healthCheckPath: /api/health
-    disk:
-      name: data
-      mountPath: /app/backend/data
-      sizeGB: 2
     envVars:
+      - key: DATABASE_URL        # secret: Postgres connection string from Neon or Supabase (see docs/DEPLOYMENT.md)
+        sync: false
       - key: GEMINI_API_KEY      # secret: enter it in the Render dashboard, never in Git
         sync: false
       - key: GEMINI_MODEL
         value: gemini-3.8-flash
-      - key: ANTHROPIC_API_KEY   # optional second provider
-        sync: false
-      - key: DEMO_EMAIL
+      - key: DEMO_EMAIL          # reviewer account, created on first start
         sync: false
       - key: DEMO_PASSWORD
         sync: false
       - key: EMBEDDING_BACKEND
         value: hashing
+      - key: ALLOW_SIGNUP
+        value: "true"

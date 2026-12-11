@@ -49,3 +49,19 @@ def test_edit_model_and_delete(authed, pdfs, tmp_path):
     assert authed.get(f"/api/documents/{d['id']}/file").headers["content-type"] == "application/pdf"
     assert authed.delete(f"/api/documents/{d['id']}").status_code == 204
     assert authed.get(f"/api/documents/{d['id']}").status_code == 404
+
+
+def test_pdf_survives_loss_of_local_disk(authed, library):
+    """On hosts with an ephemeral disk the PDF is restored from the database copy."""
+    import os
+
+    from app.db import session_factory
+    from app.models import Document
+
+    doc_id = next(iter(library.values()))
+    with session_factory()() as db:
+        path = db.get(Document, doc_id).storage_path
+    os.remove(path)
+    r = authed.get(f"/api/documents/{doc_id}/file")
+    assert r.status_code == 200 and r.content.startswith(b"%PDF-")
+    assert os.path.exists(path)

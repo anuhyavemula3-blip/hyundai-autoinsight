@@ -18,7 +18,7 @@ from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from ..db import session_factory
-from ..models import Chunk, Document
+from ..models import Chunk, Document, ensure_local_pdf
 from . import catalog
 from .embeddings import get_embedder, to_blob
 
@@ -367,6 +367,8 @@ def process_document(doc_id: int) -> None:
             if i % 2 == 0 or i == n:
                 _set(db, doc, progress=3 + int(55 * i / max(n, 1)), stage=f"Reading page {i} of {n}")
 
+        if not ensure_local_pdf(db, doc):
+            raise ValueError("The stored PDF is missing. Upload it again.")
         parsed = parse_pdf(doc.storage_path, on_page)
         if parsed.chars < 200 or not parsed.drafts:
             raise ValueError(

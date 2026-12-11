@@ -109,3 +109,27 @@ class Message(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     conversation: Mapped[Conversation] = relationship(back_populates="messages")
+
+
+class DocumentFile(Base):
+    """The uploaded PDF itself, kept in the database so it survives hosts with an ephemeral disk."""
+
+    __tablename__ = "document_files"
+
+    document_id: Mapped[int] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"), primary_key=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+
+
+def ensure_local_pdf(db, doc: "Document") -> bool:
+    """Make sure doc.storage_path exists on disk, restoring it from the database copy if needed."""
+    from pathlib import Path
+
+    p = Path(doc.storage_path)
+    if p.exists():
+        return True
+    f = db.get(DocumentFile, doc.id)
+    if not f:
+        return False
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(f.data)
+    return True

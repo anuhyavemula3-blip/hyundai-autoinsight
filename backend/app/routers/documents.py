@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from ..config import get_settings
 from ..db import get_db
 from ..deps import current_user
-from ..models import Chunk, Document, User
+from ..models import Chunk, Document, DocumentFile, User, ensure_local_pdf
 from ..rag import catalog
 from ..rag.index import invalidate
 from ..rag.ingest import process_document
@@ -112,6 +112,8 @@ async def upload_document(
         title=Path(name).stem.replace("_", " ").replace("-", " ").strip(),
     )
     db.add(doc)
+    db.flush()
+    db.add(DocumentFile(document_id=doc.id, data=dest.read_bytes()))
     db.commit()
     enqueue(doc.id)
     return doc_out(doc)
@@ -165,7 +167,7 @@ def reprocess_document(doc_id: int, user: User = Depends(current_user), db: Sess
 @router.get("/documents/{doc_id}/file")
 def download_document(doc_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     doc = _owned(db, user, doc_id)
-    if not Path(doc.storage_path).exists():
+    if not ensure_local_pdf(db, doc):
         raise HTTPException(410, "The stored file is no longer available. Upload it again.")
     return FileResponse(
         doc.storage_path, media_type="application/pdf", filename=doc.filename, content_disposition_type="inline"

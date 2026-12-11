@@ -7,9 +7,9 @@ An AI automotive consultant that answers questions about Hyundai vehicles **only
 | | |
 |---|---|
 | **Repository** | https://github.com/anuhyavemula3-blip/hyundai-autoinsight |
-| **Live app** | _add your deployed URL here_ (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)) |
+| **Live app** | _pending first deploy: replace with `https://<your-service>.onrender.com` (free Render instance; the first request after idle takes about a minute to wake)_ |
 | **Demo video** | _add your video URL here_ (script: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)) |
-| **Reviewer login** | create an account on the sign-in screen, or use the seeded `DEMO_EMAIL` / `DEMO_PASSWORD` from your deployment's env vars |
+| **Reviewer login** | the account set by `DEMO_EMAIL` / `DEMO_PASSWORD` on the deployment (share it with reviewers privately; it is never stored in Git), or create an account on the sign-in screen. The four brochures are pre-loaded by `scripts/seed_reviewer.py` |
 
 ## What it does (mapped to the brief)
 
@@ -50,6 +50,18 @@ Hot-reload development: run `uvicorn app.main:app --reload` in `backend/` and `n
 The official PDFs from Hyundai India's website: **Alcazar, Creta, i20, Aura** (and any others). They are not bundled in this repo. The assistant is only as good as what you give it, and it won't answer from memory.
 
 > `backend/tests/fixtures` holds **synthetic** brochures generated for automated tests, each page stamped "TEST FIXTURE – NOT OFFICIAL HYUNDAI DATA". Don't treat them as real specifications.
+
+## Free production deployment (Render + Postgres)
+
+Render's free web service has an ephemeral disk, so accounts, chats, indexed passages **and the uploaded PDFs** are kept in a free external Postgres (the PDFs are stored in the database, so no second storage service is needed).
+
+1. Create a free Postgres at [Neon](https://neon.tech) (or a Supabase project, using its **Session pooler** connection string, port 5432). Copy the connection string.
+2. Render → **New → Blueprint** → select this repo. When prompted, enter the secrets: `DATABASE_URL`, `GEMINI_API_KEY` (from [Google AI Studio](https://aistudio.google.com/apikey)), `DEMO_EMAIL`, `DEMO_PASSWORD`. Nothing secret is committed.
+3. When the service is live, load the brochures (the PDFs stay on your machine, in `brochures/`):
+   ```bash
+   REVIEWER_EMAIL=<DEMO_EMAIL> REVIEWER_PASSWORD=<DEMO_PASSWORD> python scripts/seed_reviewer.py https://<your-service>.onrender.com --ask
+   ```
+4. Put the live URL in the table above. Details and limits: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Two answer modes
 
