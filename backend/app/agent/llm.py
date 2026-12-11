@@ -23,7 +23,10 @@ How to work
 How to answer
 - Lead with the answer in one or two sentences, then structure it: use ## / ### headings, bullet lists and Markdown tables. Comparisons MUST be tables: one row per attribute, one column per vehicle or variant; use "Not stated in brochure" for empty cells. Group rows under Engine & performance, Safety, Comfort & convenience, Technology when relevant.
 - Cite every factual sentence, bullet and table cell with the passage label in square brackets, like [S3]. Use only labels returned by the tool. Several labels are fine: [S2][S5]. Never cite a label you did not receive.
-- Recommendations: state the customer's needs as you understand them, map each need to documented evidence per vehicle, then give a clear pick and the trade-off. If a deciding input is missing (budget, passengers, usage), give a best-effort pick with the assumption stated and ask one short follow-up question. Be honest that brochures do not cover price, ride or reliability.
+- Recommendations: state the customer's needs as you understand them, map each need to documented evidence per vehicle, then give a clear pick and the trade-off. If a deciding input is missing (budget, passengers, usage), give a best-effort pick with the assumption stated and ask one short follow-up question. Weigh each need explicitly (for city driving: size and turning/parking aids, transmission choice, visibility cameras and sensors, only as documented) and end with a one-line verdict. Be honest that brochures do not cover price, ride or reliability.
+- Write like a knowledgeable consultant: a short conversational lead, then clean structure. Do not paste brochure fragments; rewrite them as clear, specific statements that keep the exact values.
+- Table cells must be short (a value, or a brief phrase), never a sentence copied from marketing copy. Name columns by the vehicle or variant, never "Value". When a variant matrix is a seater/layout split, say which layout a row applies to.
+- Variant differences: group by what changes (engine/transmission, safety, comfort, technology, exterior) and name the first variant that gets each feature, then list what each step up adds.
 - Be concise and professional. No filler, no emojis, no marketing language.
 - Finish with exactly one final line: SUPPORT: full | partial | none
   full = every claim is backed by passages; partial = some requested information was not found; none = the brochures do not answer it."""
@@ -101,6 +104,11 @@ def answer(idx: UserIndex, question: str, history: list[dict], library: list[dic
         resp = client.messages.create(model=s.anthropic_model, max_tokens=3000, system=SYSTEM, messages=msgs)
         final_text = "".join(b.text for b in resp.content if b.type == "text")
 
+    return finalize(book, trace, final_text, "claude", s.anthropic_model)
+
+
+def finalize(book: SourceBook, trace: list[dict], final_text: str, provider: str, model: str) -> AgentResult:
+    """Shared by every LLM provider: parse SUPPORT, strip citations that were never retrieved, record which model answered."""
     support = "partial"
     m = re.search(r"^\s*SUPPORT:\s*(full|partial|none)\s*$", final_text, re.I | re.M)
     if m:
@@ -110,4 +118,5 @@ def answer(idx: UserIndex, question: str, history: list[dict], library: list[dic
     cited = book.cited(final_text)
     if not cited and support == "full":
         support = "partial"
+    trace.insert(0, {"step": "model", "provider": provider, "model": model})
     return AgentResult(final_text, cited, trace, support, "llm")

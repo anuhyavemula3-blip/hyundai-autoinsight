@@ -76,6 +76,19 @@ def _is_mark(tok: str) -> bool:
 
 # ---------- tables -------------------------------------------------------------------------------------------------
 
+_NOT_VARIANTS = {"mt", "at", "ivt", "dct", "amt", "imt", "dct/at", "-", "–", "yes", "no"}
+
+
+def _valid_variant(v: str) -> bool:
+    """Reject glyph garbage (private-use / lone surrogates / control chars) and transmission codes mistaken for trims."""
+    v = (v or "").strip()
+    if not v or (len(v) < 2 and not v.isupper()) or v.casefold() in _NOT_VARIANTS:
+        return False
+    if any(0xD800 <= ord(ch) <= 0xDFFF or 0xE000 <= ord(ch) <= 0xF8FF or ord(ch) < 32 or ord(ch) == 0xFFFD for ch in v):
+        return False
+    return any(ch.isalnum() for ch in v)
+
+
 def _clean_cell(c: str | None) -> str:
     return re.sub(r"\s+", " ", (c or "").replace("\n", " ")).strip()
 
@@ -115,8 +128,9 @@ def table_to_chunks(rows: list[list[str | None]], page: int, section: str) -> tu
     else:
         cols = header[1:]
         is_matrix = _looks_like_variant_header(cols, body)
+        qualifier = is_matrix and cols and not cols[0]  # unlabeled first column holds a sub-label ("6 seater", "Driver & passenger")
         if is_matrix:
-            variants = [c for c in cols if c]
+            variants = [c for c in cols if c and _valid_variant(c)]
         last_label = ""
         for r in body:
             label = r[0] or last_label
@@ -127,9 +141,14 @@ def table_to_chunks(rows: list[list[str | None]], page: int, section: str) -> tu
                 if label:
                     lines.append(label)  # sub-heading row
                 continue
+            row_cols = cols
+            if qualifier:
+                if cells[0] and label:
+                    label = f"{label} ({cells[0]})"
+                cells, row_cols = cells[1:], cols[1:]
             parts = []
-            for h, c in zip(cols, cells):
-                if not c:
+            for h, c in zip(row_cols, cells):
+                if not c or (is_matrix and not _valid_variant(h)):
                     continue
                 parts.append(f"{h or 'Value'}: {norm_mark(c) if is_matrix else c}")
             if parts and label:
@@ -139,7 +158,7 @@ def table_to_chunks(rows: list[list[str | None]], page: int, section: str) -> tu
         title = "Variant feature matrix" if is_matrix else "Specification table"
         if header[0]:
             title += f" ({header[0]})"
-        title += f" — columns: {', '.join(c for c in cols if c)}"
+        title += f" — columns: {', '.join(c for c in cols if c and (not is_matrix or _valid_variant(c)))}"
 
     drafts: list[Draft] = []
     buf: list[str] = []
@@ -318,7 +337,7 @@ def parse_pdf(path: str | Path, on_page=None) -> ParseResult:
             d, v = table_to_chunks(rows, i, section or "Specifications")
             res.drafts += d
             seen_variants += [x for x in v if x not in seen_variants]
-    res.variants = seen_variants
+    res.variants = [v for v in seen_variants if _valid_variant(v)]
     return res
 
 

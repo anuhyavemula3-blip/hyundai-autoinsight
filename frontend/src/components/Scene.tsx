@@ -99,22 +99,28 @@ function Trails({ calm }: { calm?: boolean }) {
 }
 
 /* ------------------------------------------------------------------ the car (original vector art) */
+/* An Alcazar-inspired three-row SUV: tall upright stance, forest-green body, gloss-black greenhouse with a kinked
+   third-row window, silver roof rails and skid plates, full-width LED light bar. Drawn from the official brochure's
+   cover (colour, stance, lighting signature); no Hyundai logos or traced artwork. */
 
 const BODY =
-  "M96 272 L90 236 Q88 206 108 198 L168 188 C180 160 192 128 222 117 C300 108 460 100 548 104 C600 106 646 148 700 190 " +
-  "L836 204 Q872 208 890 232 L902 262 Q904 272 890 272 L777.8 272 A66 66 0 1 0 658.2 272 L321.8 272 A66 66 0 1 0 202.2 272 L96 272 Z";
+  "M100 276 L94 196 C93 150 104 114 140 68 C148 58 160 56 174 56 L640 54 C690 58 722 100 742 152 L850 168 " +
+  "Q890 174 898 206 L904 252 Q906 276 890 276 L783 276 A68 68 0 1 0 661 276 L317 276 A68 68 0 1 0 195 276 L100 276 Z";
+const CABIN = "M134 152 C142 124 160 96 188 66 L640 62 C684 66 716 104 738 152 Z";
+const WX = 256, WY = 244, FX = 722;
 
 function Wheel({ cx }: { cx: number }) {
   return (
-    <g transform={`translate(${cx} 244)`}>
+    <g transform={`translate(${cx} ${WY})`}>
       <circle r="58" fill="#04060a" />
-      <circle r="53" fill="none" stroke="#1d2739" strokeWidth="2" />
+      <circle r="54" fill="none" stroke="#1d2739" strokeWidth="2" />
       <g className="wheel-spin">
-        <circle r="40" fill="url(#rim)" />
-        {[0, 60, 120, 180, 240, 300].map((a) => (
-          <path key={a} d="M-5 -9 L-7 -38 Q0 -41 7 -38 L5 -9Z" fill="#090e17" transform={`rotate(${a})`} />
+        <circle r="43" fill="url(#rim)" />
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+          <path key={a} d="M-4 -12 L-6.500 -41 Q0 -43.500 6.500 -41 L4 -12Z" fill="#0b121d" transform={`rotate(${a})`} />
         ))}
-        <circle r="9" fill="#090e17" stroke="#9db3d4" strokeWidth="1.500" />
+        <circle r="43" fill="none" stroke="#d9e3f2" strokeOpacity=".55" strokeWidth="1.500" />
+        <circle r="10" fill="#0b121d" stroke="#aebfd8" strokeWidth="1.500" />
       </g>
     </g>
   );
@@ -127,28 +133,28 @@ export function Car({ className }: { className?: string }) {
     <svg className={className} viewBox="0 0 960 330" aria-hidden="true" focusable="false" overflow="visible">
       <defs>
         <linearGradient id={id("body")} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#5a7fb4" />
-          <stop offset=".16" stopColor="#25395a" />
-          <stop offset=".55" stopColor="#0c1424" />
-          <stop offset="1" stopColor="#05080f" />
+          <stop offset="0" stopColor="#5f9b7c" />
+          <stop offset=".14" stopColor="#2f6a50" />
+          <stop offset=".5" stopColor="#173f2f" />
+          <stop offset="1" stopColor="#07150f" />
         </linearGradient>
         <linearGradient id={id("sheen")} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#fff" stopOpacity="0" />
-          <stop offset=".35" stopColor="#bfe3ff" stopOpacity=".22" />
+          <stop offset=".35" stopColor="#d6ffe9" stopOpacity=".26" />
           <stop offset=".5" stopColor="#fff" stopOpacity=".05" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
         <linearGradient id={id("glass")} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#1d3556" />
-          <stop offset="1" stopColor="#070c16" />
+          <stop offset="0" stopColor="#2a4a63" />
+          <stop offset="1" stopColor="#070d16" />
         </linearGradient>
         <radialGradient id="rim" cx=".35" cy=".3" r="1">
-          <stop offset="0" stopColor="#c9d6ea" />
-          <stop offset=".5" stopColor="#5a6b88" />
-          <stop offset="1" stopColor="#1a2233" />
+          <stop offset="0" stopColor="#e3ebf6" />
+          <stop offset=".5" stopColor="#7d8da8" />
+          <stop offset="1" stopColor="#252f43" />
         </radialGradient>
         <linearGradient id={id("beam")} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#ffe2b0" stopOpacity=".75" />
+          <stop offset="0" stopColor="#fff0cf" stopOpacity=".8" />
           <stop offset="1" stopColor="#ffb86b" stopOpacity="0" />
         </linearGradient>
         <linearGradient id={id("fade")} x1="0" y1="0" x2="0" y2="1">
@@ -160,48 +166,66 @@ export function Car({ className }: { className?: string }) {
         </mask>
         <clipPath id={id("clip")}><path d={BODY} /></clipPath>
         <filter id={id("glow")} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" /></filter>
+        <filter id={id("soft")} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14" /></filter>
       </defs>
 
       {/* wet-road reflection */}
       <g mask={`url(#${id("mask")})`} opacity=".55">
         <g transform="translate(0 604) scale(1 -1)">
-          <path d={BODY} fill="#16233b" />
-          <Wheel cx={262} /><Wheel cx={718} />
+          <path d={BODY} fill="#1b3b2d" />
+          <Wheel cx={WX} /><Wheel cx={FX} />
         </g>
       </g>
 
-      <ellipse cx="500" cy="303" rx="440" ry="9" fill="#000" opacity=".7" />
+      <ellipse cx="500" cy="303" rx="450" ry="9" fill="#000" opacity=".7" />
+
+      {/* desert dust kicked up behind the rear wheel */}
+      <g className="dust" filter={`url(#${id("soft")})`}>
+        <ellipse cx="90" cy="286" rx="64" ry="20" fill="#d9a766" opacity=".55" />
+        <ellipse cx="40" cy="270" rx="48" ry="16" fill="#e8bd83" opacity=".4" />
+      </g>
 
       {/* beam */}
-      <path className="beam" d="M890 226 L1500 120 L1500 330 Z" fill={`url(#${id("beam")})`} />
+      <path className="beam" d="M892 206 L1500 110 L1500 330 Z" fill={`url(#${id("beam")})`} />
 
       <g className="car-bob">
         <path d={BODY} fill={`url(#${id("body")})`} />
         <g clipPath={`url(#${id("clip")})`}>
-          <rect x="60" y="100" width="900" height="190" fill={`url(#${id("sheen")})`} className="sheen" />
-          <path d="M110 222 C300 208 620 208 880 228" stroke="#8fb8ee" strokeOpacity=".22" strokeWidth="2" fill="none" />
-          <path d="M84 270 L910 270" stroke="#000" strokeOpacity=".72" strokeWidth="44" />
+          <rect x="60" y="40" width="900" height="250" fill={`url(#${id("sheen")})`} className="sheen" />
+          {/* character line + shoulder highlight */}
+          <path d="M112 214 C320 196 620 196 884 214" stroke="#bdf2d6" strokeOpacity=".28" strokeWidth="2" fill="none" />
+          <path d="M110 234 C320 224 620 224 886 236" stroke="#000" strokeOpacity=".28" strokeWidth="3" fill="none" />
+          {/* black lower cladding and silver skid plates */}
+          <rect x="60" y="254" width="880" height="30" fill="#05090d" opacity=".82" />
+          <path d="M826 258 L912 252 L912 282 L826 282Z" fill="#c4ced9" />
+          <path d="M84 258 L170 258 L170 282 L84 282Z" fill="#aab6c4" />
+          <path d="M832 266 L906 262" stroke="#6c7a8c" strokeWidth="2" />
         </g>
-        
-        {/* glass */}
-        <path d="M184 188 C194 156 204 132 232 123 C300 115 340 114 394 114 L394 188Z" fill={`url(#${id("glass")})`} />
-        <path d="M408 114 C460 113 520 113 548 115 C594 117 628 150 664 188 L408 188Z" fill={`url(#${id("glass")})`} />
-        <path d="M252 128 L336 120 L296 188 L214 188Z" fill="#fff" opacity=".06" />
-        <path d="M232 106 C320 97 470 95 548 99" fill="none" stroke="#a9c0e0" strokeOpacity=".55" strokeWidth="3" strokeLinecap="round" />
-        {/* arches, cladding, details */}
-        <path d="M202.200 272 A66 66 0 1 1 321.800 272" transform="translate(0 0)" fill="none" stroke="#05080f" strokeWidth="6" />
-        <path d="M658.200 272 A66 66 0 1 1 777.800 272" fill="none" stroke="#05080f" strokeWidth="6" />
-        <path d="M400 112 L400 236 M566 196 L566 236" stroke="#05080f" strokeOpacity=".7" strokeWidth="2" />
-        <rect x="364" y="206" width="22" height="4" rx="2" fill="#a3bbdc" opacity=".65" />
-        <path d="M668 188 l32 6 -4 12 -32 -5z" fill="#0a111e" />
-        {/* lamps */}
-        <path d="M90 214 L108 208 L110 226 L92 232Z" fill="#ff4d4d" />
-        <path d="M90 214 L108 208 L110 226 L92 232Z" fill="#ff2a2a" filter={`url(#${id("glow")})`} opacity=".9" />
-        <path d="M850 210 L890 226 L882 236 L846 220Z" fill="#fff7e2" />
-        <path d="M850 210 L890 226 L882 236 L846 220Z" fill="#ffd28a" filter={`url(#${id("glow")})`} className="lamp" />
-        <path d="M884 250 L900 250" stroke="#ffd28a" strokeWidth="3" strokeLinecap="round" opacity=".8" />
-        
-        <Wheel cx={262} /><Wheel cx={718} />
+        {/* gloss-black greenhouse, kinked third-row window */}
+        <path d={CABIN} fill="#05090d" />
+        <path d="M152 148 C160 122 174 98 194 80 L364 76 L364 148Z" fill={`url(#${id("glass")})`} />
+        <path d="M376 76 L536 74 L536 148 L376 148Z" fill={`url(#${id("glass")})`} />
+        <path d="M548 74 L626 72 C668 76 698 106 720 148 L548 148Z" fill={`url(#${id("glass")})`} />
+        <path d="M206 84 L270 82 L236 148 L168 148Z" fill="#fff" opacity=".07" />
+        <path d="M140 152 L736 152" stroke="#d6dfeb" strokeOpacity=".7" strokeWidth="2.500" />
+        {/* silver roof rails */}
+        <path d="M196 52 L636 50" stroke="#cfd8e4" strokeWidth="5" strokeLinecap="round" />
+        <path d="M230 56 L230 52 M360 56 L360 52 M520 56 L520 52 M600 56 L600 52" stroke="#8f9db0" strokeWidth="3" />
+        {/* door shut-lines + handles */}
+        <path d="M368 154 L368 248 M542 154 L542 248" stroke="#04100b" strokeOpacity=".75" strokeWidth="2" />
+        <rect x="326" y="178" width="24" height="4.500" rx="2.200" fill="#cdd8e6" opacity=".75" />
+        <rect x="492" y="178" width="24" height="4.500" rx="2.200" fill="#cdd8e6" opacity=".75" />
+        <rect x="662" y="176" width="24" height="4.500" rx="2.200" fill="#cdd8e6" opacity=".75" />
+        <path d="M728 136 l30 8 -6 14 -30 -6z" fill="#07130d" />
+        {/* LED signature: slim cluster + full-width light bar, connected tail bar */}
+        <path d="M842 178 L892 190 L890 200 L838 188Z" fill="#fff7e2" />
+        <path d="M842 178 L892 190 L890 200 L838 188Z" fill="#ffd28a" filter={`url(#${id("glow")})`} className="lamp" />
+        <path d="M770 164 L890 178" stroke="#fffdf5" strokeWidth="2.500" strokeLinecap="round" />
+        <path d="M770 164 L890 178" stroke="#ffe6b0" strokeWidth="5" strokeLinecap="round" filter={`url(#${id("glow")})`} className="lamp" opacity=".8" />
+        <rect x="868" y="238" width="22" height="8" rx="3" fill="#ffe9b8" opacity=".9" />
+        <path d="M94 136 L112 134 L114 214 L100 216Z" fill="#ff4a4a" />
+        <path d="M94 136 L112 134 L114 214 L100 216Z" fill="#ff2a2a" filter={`url(#${id("glow")})`} opacity=".9" />
+        <Wheel cx={WX} /><Wheel cx={FX} />
       </g>
     </svg>
   );

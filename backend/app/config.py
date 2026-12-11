@@ -3,6 +3,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -23,7 +24,10 @@ class Settings(BaseSettings):
     demo_email: str | None = None
     demo_password: str | None = None
 
-    # LLM (optional). Without a key the agent runs in grounded "extractive" mode.
+    # LLM (optional). Gemini is the primary model; Claude is a second option; with neither the agent runs in grounded "extractive" mode.
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-3.8-flash"  # free-tier model; override with GEMINI_MODEL
+    gemini_timeout: float = 45.0
     anthropic_api_key: str | None = None
     anthropic_model: str = "claude-sonnet-5-5"
     agent_max_steps: int = 6
@@ -38,6 +42,14 @@ class Settings(BaseSettings):
 
     # Frontend build served by the API in production
     frontend_dist: str = str(BASE_DIR.parent / "frontend" / "dist")
+
+
+    @field_validator("gemini_api_key", "anthropic_api_key", mode="before")
+    @classmethod
+    def _blank_or_placeholder(cls, v):
+        """An empty value or the .env.example placeholder means 'not configured'."""
+        v = (v or "").strip()
+        return None if not v or v.lower().startswith(("your-", "your_", "sk-ant-xxx", "changeme")) else v
 
 
 @lru_cache

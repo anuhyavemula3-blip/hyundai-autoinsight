@@ -29,12 +29,15 @@ function relTime(iso: string) {
   return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 }
 
+const providerName = (p?: string) => (p === "gemini" ? "Gemini" : p === "claude" ? "Claude" : "a language model");
+
 function describeStep(t: TraceStep): string {
   switch (t.step) {
     case "plan":
       return `Read the question as: ${t.intent}${t.models?.length ? ` · ${t.models.join(", ")}` : ""}${t.aspects?.length ? ` · ${t.aspects.join(", ")}` : ""}${t.carried_context ? " (vehicle taken from your previous question)" : ""}`;
     case "retrieve":
       return `Searched ${t.model ? `the ${t.model} brochure` : "all brochures"} for “${t.query}” and found ${t.found} passage${t.found === 1 ? "" : "s"}`;
+    case "model": return `Answered by ${providerName(t.provider)}${t.model ? ` (${t.model})` : ""}, using only passages retrieved from your brochures`;
     case "list_library": return "Checked which brochures are in your library";
     case "fallback": return t.reason ?? "Used the built-in answer engine";
     case "library": return "Looked for processed brochures; there are none yet";
@@ -90,8 +93,8 @@ function Assistant({ m }: { m: Message }) {
       <Markdown text={m.content} onCite={onCite} />
       <footer className="msg-foot">
         {sup && <span className={`pill ${sup.cls}`}><Icon name={sup.icon} size={14} />{sup.text}</span>}
-        <span className="pill plain" title={m.mode === "llm" ? "A language model wrote this from retrieved brochure passages" : "Assembled directly from retrieved brochure text, with no language model"}>
-          {m.mode === "llm" ? "Claude + brochure retrieval" : "Assembled from brochure text"}
+        <span className="pill plain" title={m.mode === "llm" ? "A language model wrote this from retrieved brochure passages only" : "Assembled directly from retrieved brochure text, with no language model"}>
+          {m.mode === "llm" ? `${providerName(m.trace.find((t) => t.step === "model")?.provider)} + brochure retrieval` : "Assembled from brochure text"}
         </span>
       </footer>
       {m.sources.length > 0 && <SourceList sources={m.sources} open={open} onToggle={setOpen} flash={flash} />}
@@ -127,6 +130,7 @@ export function Chat({ conversationId }: { conversationId: number | null }) {
   }, [refreshConvs]);
 
   useEffect(() => {
+    setError("");
     if (conversationId === null) { setMessages([]); return; }
     if (skipLoad.current === conversationId) { skipLoad.current = null; return; }
     api.conversation(conversationId).then((c) => setMessages(c.messages)).catch((e) => { setError(e.message); setMessages([]); });
@@ -211,9 +215,17 @@ export function Chat({ conversationId }: { conversationId: number | null }) {
           <button className="btn sm ghost history-toggle" aria-expanded={showHistory} onClick={() => setShowHistory((s) => !s)}>
             <Icon name="history" size={16} />History
           </button>
+          {lib && (
+            <ul className="avail" aria-label="Brochures available">
+              {lib.models.filter((m) => m.model !== "Unlabelled").map((m) => (
+                <li key={m.model} title={`${m.documents} brochure${m.documents === 1 ? "" : "s"}, ${m.passages} passages indexed`}><i aria-hidden="true" />{m.model}</li>
+              ))}
+              {lib.ready_documents === 0 && <li className="none">No brochures yet</li>}
+            </ul>
+          )}
           {status && (
             <span className="engine" title={`Embeddings: ${status.embedder}`}>
-              {status.llm ? "Claude answers, grounded in your brochures" : "Answers assembled directly from brochure text"}
+              {status.provider === "gemini" ? `Gemini${status.model ? ` · ${status.model}` : ""}` : status.provider === "claude" ? "Claude" : "Brochure-text engine"}
             </span>
           )}
         </div>

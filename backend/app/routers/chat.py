@@ -36,7 +36,12 @@ def _owned(db: Session, user: User, cid: int) -> Conversation:
 
 @router.get("/chat/status")
 def status(user: User = Depends(current_user)):
-    return {"llm": core.llm_enabled(), "embedder": get_embedder().name}
+    from ..config import get_settings
+
+    s = get_settings()
+    p = core.provider()
+    return {"llm": p != "none", "provider": p, "model": s.gemini_model if p == "gemini" else s.anthropic_model if p == "claude" else None,
+            "embedder": get_embedder().name}
 
 
 @router.get("/conversations")

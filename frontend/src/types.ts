@@ -12,7 +12,7 @@ export interface Source {
 
 export interface TraceStep {
   step: string; query?: string; model?: string | null; found?: number; coverage?: number;
-  intent?: string; models?: string[]; aspects?: string[]; reason?: string; carried_context?: boolean; documents?: number;
+  intent?: string; provider?: string; models?: string[]; aspects?: string[]; reason?: string; carried_context?: boolean; documents?: number;
 }
 
 export interface Message {
@@ -22,4 +22,4 @@ export interface Message {
 
 export interface Conversation { id: number; title: string; updated_at: string }
 export interface LibrarySummary { models: { model: string; documents: number; passages: number }[]; ready_documents: number }
-export interface ChatStatus { llm: boolean; embedder: string }
+export interface ChatStatus { llm: boolean; provider?: "gemini" | "claude" | "none"; model?: string | null; embedder: string }
