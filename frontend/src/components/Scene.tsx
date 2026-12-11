@@ -15,6 +15,9 @@ function Trails({ calm }: { calm?: boolean }) {
     if (!ctx) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let w = 0, h = 0, raf = 0, last = performance.now(), visible = true;
+    let light = document.documentElement.dataset.theme === "light";
+    const mo = new MutationObserver(() => { light = document.documentElement.dataset.theme === "light"; });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     let streaks: Streak[] = [];
     let bokeh: Bokeh[] = [];
 
@@ -51,13 +54,14 @@ function Trails({ calm }: { calm?: boolean }) {
 
     function draw(dt: number) {
       ctx!.clearRect(0, 0, w, h);
-      ctx!.globalCompositeOperation = "lighter";
+      ctx!.globalCompositeOperation = light ? "source-over" : "lighter";
+      const L = light ? 46 : 78, K = light ? 0.6 : 1;
       for (const b of bokeh) {
         b.x -= b.v * dt;
         if (b.x < -b.r * 2) { b.x = w + b.r * 2; b.y = h * rnd(0.36, 0.62); }
         const g = ctx!.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
-        g.addColorStop(0, `hsla(${b.hue},95%,68%,${b.a})`);
-        g.addColorStop(0.6, `hsla(${b.hue},95%,60%,${b.a * 0.4})`);
+        g.addColorStop(0, `hsla(${b.hue},95%,${light ? 58 : 68}%,${b.a * K})`);
+        g.addColorStop(0.6, `hsla(${b.hue},95%,60%,${b.a * 0.4 * K})`);
         g.addColorStop(1, `hsla(${b.hue},95%,60%,0)`);
         ctx!.fillStyle = g;
         ctx!.beginPath(); ctx!.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx!.fill();
@@ -67,7 +71,7 @@ function Trails({ calm }: { calm?: boolean }) {
         s.x -= s.v * dt;
         if (s.x + s.len < 0) streaks[i] = makeStreak(false);
         const g = ctx!.createLinearGradient(s.x, 0, s.x + s.len, 0);
-        g.addColorStop(0, `hsla(${s.hue},100%,78%,${s.a})`);
+        g.addColorStop(0, `hsla(${s.hue},100%,${L}%,${s.a * K})`);
         g.addColorStop(1, `hsla(${s.hue},100%,60%,0)`);
         ctx!.fillStyle = g;
         ctx!.fillRect(s.x, s.y, s.len, s.th);
@@ -88,7 +92,7 @@ function Trails({ calm }: { calm?: boolean }) {
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
     io.observe(canvas);
     if (!reduce) raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); };
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); mo.disconnect(); };
   }, [calm]);
 
   return <canvas ref={ref} className="scene-trails" aria-hidden="true" />;

@@ -23,6 +23,8 @@ const paths: Record<string, ReactNode> = {
   search: <><circle cx="9" cy="9" r="4.500" /><path d="m12.500 12.500 3.500 3.500" /></>,
   arrow: <><path d="M4.500 10h11" /><path d="m11 5.500 4.500 4.500-4.500 4.500" /></>,
   chevron: <path d="m7 8 3 3 3-3" />,
+  sun: <><circle cx="10" cy="10" r="3.200" /><path d="M10 2.500v1.800M10 15.700v1.800M2.500 10h1.800M15.700 10h1.800M4.700 4.700l1.300 1.300M14 14l1.300 1.300M4.700 15.300 6 14M14 6l1.300-1.300" /></>,
+  moon: <path d="M16.200 11.600A6.500 6.500 0 0 1 8.400 3.800a6.500 6.500 0 1 0 7.800 7.800z" />,
 };
 
 export type IconName = keyof typeof paths;

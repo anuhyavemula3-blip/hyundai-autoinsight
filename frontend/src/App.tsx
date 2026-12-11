@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, setUnauthorizedHandler } from "./api";
 import { Icon, Logo } from "./icons";
+import { ThemeToggle } from "./components/ThemeToggle";
 import { Auth } from "./pages/Auth";
 import { Chat } from "./pages/Chat";
 import { Library } from "./pages/Library";
@@ -60,6 +61,7 @@ export default function App() {
           </a>
         </nav>
         <div className="rail-foot">
+          <div className="rail-tools"><span>Theme</span><ThemeToggle /></div>
           <div className="who" title={user.email}>
             <span className="avatar" aria-hidden="true">{(user.name || user.email)[0].toUpperCase()}</span>
             <span className="who-text"><strong>{user.name}</strong><small>{user.email}</small></span>

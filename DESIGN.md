@@ -5,7 +5,10 @@ A ground-up redesign (branch `ui-redesign`). Two registers share one system:
 - **Brand** (sign-in, assistant welcome, library header): cinematic, expressive, motion-led. A night road, light trails and a car, in original vector art with no stock photography or Hyundai marks.
 - **Product** (answers, tables, document rows, forms): calm, dense, legible. The scene never sits behind reading text.
 
-## Color (dark only, chosen for the night-road concept and low glare)
+## Themes
+Light is the default; dark is the original night scene. A sun/moon switch (`components/ThemeToggle.tsx`) sets `data-theme` on `<html>`, persists to `localStorage` (`autoinsight-theme`), and crossfades via the View Transitions API (class-based fallback). All colors are CSS variables; the scene re-lights for morning in light mode.
+
+## Color (dark values shown; light overrides live in `:root[data-theme="light"]`)
 | Token | Value | Use |
 |---|---|---|
 | `--bg` / `--bg-2` | `#060a12` / `#090f1b` | Page, table well |

@@ -25,3 +25,8 @@ tmp/
 *.bak
 .vscode/
 .idea/
+
+# Official brochures and downloaded PDFs stay local
+brochures/
+*.pdf
+!backend/tests/fixtures/.gitkeep

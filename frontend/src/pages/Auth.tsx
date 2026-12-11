@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { api } from "../api";
 import { Icon, Logo } from "../icons";
 import { Scene } from "../components/Scene";
+import { ThemeToggle } from "../components/ThemeToggle";
 import type { User } from "../types";
 
 export function Auth({ onAuthed }: { onAuthed: (u: User) => void }) {
@@ -31,6 +32,7 @@ export function Auth({ onAuthed }: { onAuthed: (u: User) => void }) {
   return (
     <div className="auth">
       <Scene variant="full" />
+      <ThemeToggle />
 
       <section className="auth-brand" aria-label="About">
         <div className="brand reveal" style={{ ["--d" as string]: "0ms" }}>
