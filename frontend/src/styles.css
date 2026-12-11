@@ -250,7 +250,7 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 .brand-name { font: 600 19px/1 var(--display); letter-spacing: -.01em; }
 .brand-name b { font-weight: 800; color: var(--accent-2); }
 .auth-pitch { max-width: 620px; }
-.auth-pitch h1 { font-size: clamp(2.1rem, 4.2vw, 3.8rem); font-weight: 800; letter-spacing: -.04em; line-height: .98; text-wrap: balance; }
+.auth-pitch h1 { font-size: clamp(1.68rem, 3.36vw, 3.04rem); font-weight: 800; letter-spacing: -.04em; line-height: .98; text-wrap: balance; }
 .auth-pitch h1 em, .hero h1 em { font-style: normal; color: var(--amber); }
 .auth-pitch p { margin-top: 24px; max-width: 54ch; font-size: clamp(15px, 1.4vw, 17.5px); color: var(--ink-2); }
 .readout { list-style: none; padding: 0; margin: 34px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 640px; border-top: 1px solid var(--line-2); }
@@ -451,7 +451,7 @@ button.cite:hover { background: var(--accent); color: var(--accent-ink); transfo
 /* ---- responsive --------------------------------------------------------- */
 @media (max-width: 980px) {
   .auth { grid-template-columns: 1fr; gap: 28px; }
-  .auth-pitch h1 { font-size: clamp(1.9rem, 8vw, 2.8rem); }
+  .auth-pitch h1 { font-size: clamp(1.52rem, 6.4vw, 2.24rem); }
   .auth-brand { gap: 22px; }
   .auth-fine { display: none; }
   .readout { grid-template-columns: 1fr; border-top: 0; }
@@ -555,7 +555,7 @@ html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transit
 @keyframes pushin { from { transform: scale(1.1) translateX(-9%); } to { transform: scale(1.2) translateX(-11%); } }
 .backdrop-media img { transform-origin: 70% 62%; }
 .backdrop-grade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5, 9, 18, .82) 0%, rgba(5, 9, 18, .45) 45%, rgba(5, 9, 18, .2) 100%), linear-gradient(0deg, rgba(5, 9, 18, .6), transparent 40%); }
-:root[data-theme="light"] .backdrop-grade { background: linear-gradient(90deg, rgba(206, 213, 224, .86) 0%, rgba(206, 213, 224, .5) 42%, rgba(206, 213, 224, .06) 100%), linear-gradient(0deg, rgba(120, 132, 152, .35), transparent 40%); }
+:root[data-theme="light"] .backdrop-grade { background: linear-gradient(90deg, rgba(206, 213, 224, .58) 0%, rgba(206, 213, 224, .26) 40%, rgba(206, 213, 224, 0) 100%), linear-gradient(0deg, rgba(120, 132, 152, .18), transparent 35%); }
 .backdrop-grain { position: absolute; inset: 0; opacity: .07; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); mix-blend-mode: overlay; }
 .auth-panel {
   background: linear-gradient(160deg, var(--glass-hi), var(--glass) 40%), var(--glass); border: 1px solid var(--glass-edge); border-radius: 28px;
