@@ -58,30 +58,30 @@
 
 /* Light: pale daylight palette; the same scene re-lit as early morning. */
 :root[data-theme="light"] {
-  --bg: #f3f6fb; --bg-2: #eaf0f8;
-  --surface: #ffffff; --surface-2: #f0f4fa; --surface-3: #e3eaf4;
-  --line: rgba(20, 50, 100, .10); --line-2: rgba(20, 50, 100, .20);
-  --ink: #0b1630; --ink-2: #364562; --ink-3: #566783;
-  --accent: #0a6fc2; --accent-2: #0a5ca3; --accent-ink: #ffffff;
-  --accent-tint: rgba(10, 111, 194, .09);
-  --amber: #b45a00;
-  --ok: #0b7a4a; --warn: #8a5600; --bad: #c0352a;
-  --ok-tint: rgba(11, 122, 74, .09); --warn-tint: rgba(138, 86, 0, .10); --bad-tint: rgba(192, 53, 42, .08);
-  --focus: #0a6fc2;
-  --ink-strong: #000;
-  --btn-a: #1b86da; --btn-b: #0a62b0; --btn-ink: #fff;
-  --bubble-a: #0f6bbd; --bubble-b: #0a559a; --bubble-ink: #fff;
-  --avatar-a: #1b86da; --avatar-b: #0a5ca3; --avatar-ink: #fff;
-  --input-bg: #fff;
-  --panel-solid: rgba(255, 255, 255, .93);
-  --panel-solid-2: rgba(255, 255, 255, .97);
-  --rail-bg: linear-gradient(180deg, #fff, #f3f6fb);
-  --rail-bg-m: rgba(255, 255, 255, .97);
-  --history-bg: rgba(255, 255, 255, .6);
-  --shell-glow: #dbe8fa;
-  --boot: #e3eefc;
-  --shadow: rgba(24, 48, 96, .28);
-  --scroll: #b6c4da;
+  --bg: #d8dde6; --bg-2: #ced4de;
+  --surface: #eceff4; --surface-2: #e0e5ec; --surface-3: #d0d7e1;
+  --line: rgba(38, 54, 82, .13); --line-2: rgba(38, 54, 82, .24);
+  --ink: #141c2d; --ink-2: #374359; --ink-3: #566179;
+  --accent: #2c5c99; --accent-2: #234c82; --accent-ink: #ffffff;
+  --accent-tint: rgba(44, 92, 153, .12);
+  --amber: #9a6330;
+  --ok: #17704a; --warn: #85571a; --bad: #b3392e;
+  --ok-tint: rgba(23, 112, 74, .11); --warn-tint: rgba(133, 87, 26, .12); --bad-tint: rgba(179, 57, 46, .10);
+  --focus: #2c5c99;
+  --ink-strong: #0a1020;
+  --btn-a: #4a78b3; --btn-b: #2c5c99; --btn-ink: #fff;
+  --bubble-a: #3f6ba5; --bubble-b: #2e5990; --bubble-ink: #fff;
+  --avatar-a: #4a78b3; --avatar-b: #2c5c99; --avatar-ink: #fff;
+  --input-bg: rgba(236, 239, 244, .85);
+  --panel-solid: rgba(228, 233, 240, .9);
+  --panel-solid-2: rgba(234, 238, 244, .94);
+  --rail-bg: linear-gradient(180deg, #e4e8ef, #d6dce6);
+  --rail-bg-m: rgba(226, 231, 238, .97);
+  --history-bg: rgba(226, 231, 238, .55);
+  --shell-glow: #c3cfe0;
+  --boot: #d3dcea;
+  --shadow: rgba(32, 46, 74, .34);
+  --scroll: #a9b4c6;
   --sky: radial-gradient(70% 55% at 76% 60%, rgba(255, 176, 100, .38), transparent 70%), radial-gradient(60% 50% at 18% 58%, rgba(90, 160, 255, .28), transparent 70%), linear-gradient(180deg, #cfe0f6 0%, #e9f1fb 46%, #fde6cc 62%, #dfe6f1 63%, #cdd7e6 100%);
   --sky-strip: radial-gradient(60% 120% at 85% 100%, rgba(255, 176, 100, .3), transparent 70%), radial-gradient(60% 120% at 10% 100%, rgba(90, 160, 255, .25), transparent 70%), linear-gradient(180deg, #e3ecf9, #f4f8fd);
   --city-a: #aebfd8; --city-b: #a0b4d0; --city-c: #b8c7de; --city-d: #98adcb;
@@ -538,7 +538,8 @@ html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transit
   --glass-blur: blur(22px) saturate(1.5);
 }
 :root[data-theme="light"] {
-  --glass: rgba(255, 255, 255, .55); --glass-2: rgba(255, 255, 255, .72); --glass-edge: rgba(255, 255, 255, .85); --glass-hi: rgba(255, 255, 255, .9);
+  --glass: rgba(236, 240, 246, .5); --glass-2: rgba(240, 243, 248, .7); --glass-edge: rgba(255, 255, 255, .55); --glass-hi: rgba(255, 255, 255, .55);
+  --glass-shadow: 0 22px 50px -22px rgba(32, 46, 74, .5), 0 2px 6px rgba(32, 46, 74, .12);
 }
 .glass, .auth-panel, .history, .rail, .chat-bar .avail li, .vcard, .chip, .starter, .msg.assistant, .composer-box {
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
@@ -554,7 +555,7 @@ html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transit
 @keyframes pushin { from { transform: scale(1.1) translateX(-9%); } to { transform: scale(1.2) translateX(-11%); } }
 .backdrop-media img { transform-origin: 70% 62%; }
 .backdrop-grade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5, 9, 18, .82) 0%, rgba(5, 9, 18, .45) 45%, rgba(5, 9, 18, .2) 100%), linear-gradient(0deg, rgba(5, 9, 18, .6), transparent 40%); }
-:root[data-theme="light"] .backdrop-grade { background: linear-gradient(90deg, rgba(244, 248, 253, .9) 0%, rgba(244, 248, 253, .55) 42%, rgba(244, 248, 253, .08) 100%), linear-gradient(0deg, rgba(244, 248, 253, .55), transparent 35%); }
+:root[data-theme="light"] .backdrop-grade { background: linear-gradient(90deg, rgba(206, 213, 224, .86) 0%, rgba(206, 213, 224, .5) 42%, rgba(206, 213, 224, .06) 100%), linear-gradient(0deg, rgba(120, 132, 152, .35), transparent 40%); }
 .backdrop-grain { position: absolute; inset: 0; opacity: .07; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); mix-blend-mode: overlay; }
 .auth-panel {
   background: linear-gradient(160deg, var(--glass-hi), var(--glass) 40%), var(--glass); border: 1px solid var(--glass-edge); border-radius: 28px;
@@ -567,7 +568,7 @@ html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transit
 /* dashboard ambience: soft photo glow behind the glass */
 .chat { position: relative; isolation: isolate; }
 .chat::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("/media/ioniq5-day.jpg") 60% 70% / cover; opacity: .2; filter: blur(46px) saturate(1.4); transform: scale(1.15); }
-:root[data-theme="light"] .chat::before { opacity: .32; }
+:root[data-theme="light"] .chat::before { opacity: .22; filter: blur(46px) saturate(.7); }
 .chat::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(50% 40% at 85% 10%, rgba(70, 185, 255, .16), transparent), radial-gradient(40% 40% at 10% 90%, rgba(255, 150, 70, .12), transparent); }
 .history { background: var(--glass); border-right: 1px solid var(--glass-edge); }
 .rail { background: var(--glass); border-right: 1px solid var(--glass-edge); }
@@ -617,4 +618,46 @@ html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transit
   .history { background: var(--panel-solid); transition: transform .35s var(--ease), visibility 0s linear .35s; }
   .history:not(.open) { visibility: hidden; box-shadow: none; }
   .history.open { visibility: visible; transition: transform .35s var(--ease); }
+}
+
+/* ======================= light-mode depth ======================= */
+:root[data-theme="light"] .msg.assistant, :root[data-theme="light"] .vcard, :root[data-theme="light"] .composer-box, :root[data-theme="light"] .auth-panel { box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-hi); }
+:root[data-theme="light"] .starter, :root[data-theme="light"] .chip, :root[data-theme="light"] .chat-bar .avail li { box-shadow: 0 8px 20px -14px rgba(32, 46, 74, .45), inset 0 1px 0 var(--glass-hi); }
+:root[data-theme="light"] .shell { background: radial-gradient(80% 60% at 70% -10%, #c9d4e4 0%, transparent 60%), var(--bg); }
+
+/* ======================= theme-based video backdrop ======================= */
+.backdrop-media video { transition: opacity 1.2s ease; }
+.backdrop-media img { transition: opacity .9s ease; }
+
+/* ======================= motion ======================= */
+:root { --t: .45s; }
+body, .rail, .history, .msg.assistant, .vcard, .chip, .starter, .composer-box, .chat-bar .avail li, .auth-panel, .vmeta small, .history li a {
+  transition: background-color var(--t) ease, border-color var(--t) ease, color var(--t) ease, box-shadow var(--t) ease, transform .35s var(--ease);
+}
+.vcard::after, .starter::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .28) 48%, transparent 60%); transform: translateX(-120%); transition: transform .8s var(--ease); }
+.vcard:hover::after, .starter:hover::after { transform: translateX(120%); }
+.starter { position: relative; overflow: hidden; }
+.vcard.on { animation: pick .45s var(--ease); }
+@keyframes pick { 0% { transform: scale(1); } 40% { transform: scale(.975); } 100% { transform: scale(1); } }
+.chip:active, .btn:active, .vcard:active, .starter:active { transform: scale(.97); }
+.shortcuts .chip { animation: rise .5s var(--ease) both; }
+.shortcuts .chip:nth-child(2) { animation-delay: .04s; } .shortcuts .chip:nth-child(3) { animation-delay: .08s; } .shortcuts .chip:nth-child(4) { animation-delay: .12s; }
+.shortcuts .chip:nth-child(5) { animation-delay: .16s; } .shortcuts .chip:nth-child(6) { animation-delay: .2s; } .shortcuts .chip:nth-child(7) { animation-delay: .24s; }
+.msg.assistant { animation: rise .5s var(--ease) both; }
+.history li { transition: background-color .25s ease, transform .3s var(--ease); }
+.history li:hover { transform: translateX(3px); }
+.dots { display: inline-flex; gap: 4px; margin-left: 4px; }
+.dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: .3; animation: dot 1.2s infinite ease-in-out; }
+.dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+.credits { margin-top: 2px; font-size: 12px; color: var(--ink-3); }
+.credits summary { cursor: pointer; width: fit-content; padding: 4px 2px; }
+.credits ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 2px; }
+.vcard img { aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 55%; }
+@media (max-width: 820px) { :root { --glass-blur: blur(14px) saturate(1.3); } .vcard::after, .starter::after { display: none; } .history li:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .vcard::after, .starter::after, .dots i, .vcard.on, .shortcuts .chip, .msg.assistant, .auth-form { animation: none !important; }
+  .vcard, .chip, .starter, .history li { transition: none !important; }
+  .backdrop-media video { display: none; }
 }

@@ -261,7 +261,7 @@ export function Chat({ conversationId }: { conversationId: number | null }) {
                         <li key={m} className="reveal" style={{ ["--d" as string]: `${160 + i * 60}ms` }}>
                           <button type="button" className={`vcard ${on ? "on" : ""}`} aria-pressed={on} onClick={() => togglePick(m)}
                             title={v ? `Photo: ${v.credit}` : undefined}>
-                            {v ? <img src={v.img} alt={`Hyundai ${m}`} loading="lazy" decoding="async" /> : <span className="vph" aria-hidden="true" />}
+                            {v ? <img src={v.img} alt={`Hyundai ${m}`} loading="lazy" decoding="async" onError={(e) => { const t = e.currentTarget; if (v.fallback && !t.src.endsWith(v.fallback)) t.src = v.fallback; }} /> : <span className="vph" aria-hidden="true" />}
                             <span className="vmeta">
                               <b>{m}</b>
                               <small>{v?.blurb ?? "Brochure"}</small>
@@ -285,6 +285,12 @@ export function Chat({ conversationId }: { conversationId: number | null }) {
                     ))}
                     {picked.length > 0 && <button type="button" className="chip quiet" onClick={() => setPicked([])}>Clear</button>}
                   </div>
+                  <details className="credits">
+                    <summary>Photo credits</summary>
+                    <ul>
+                      {fleet.filter((m) => FLEET[m]).map((m) => <li key={m}>{m}: {FLEET[m].credit}</li>)}
+                    </ul>
+                  </details>
                 </>
               )}
               {!noDocs && prompts.length > 0 && (
@@ -311,7 +317,7 @@ export function Chat({ conversationId }: { conversationId: number | null }) {
 
           {pending && (
             <article className="msg assistant thinking" aria-busy="true" aria-label="Searching brochures">
-              <header className="msg-head"><span className="orb live" aria-hidden="true" />Searching your brochures…</header>
+              <header className="msg-head"><span className="orb live" aria-hidden="true" />Searching your brochures<span className="dots" aria-hidden="true"><i /><i /><i /></span></header>
               <span className="scan" aria-hidden="true" />
               <span className="skeleton w90" /><span className="skeleton w70" /><span className="skeleton w50" />
             </article>

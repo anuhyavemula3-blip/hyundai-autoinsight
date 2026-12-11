@@ -1,11 +1,11 @@
-export type Vehicle = { img: string; blurb: string; credit: string };
+export type Vehicle = { img: string; fallback?: string; blurb: string; credit: string };
 
 /* Licensed photography (see public/media/CREDITS.md). Keyed by the model label stored with each brochure. */
 export const FLEET: Record<string, Vehicle> = {
-  Alcazar: { img: "/media/alcazar.jpg", blurb: "Three-row SUV", credit: "Hindi DriveSpark, CC BY 3.0" },
+  Alcazar: { img: "/media/alcazar.webp", fallback: "/media/alcazar.jpg", blurb: "Three-row SUV", credit: "Hindi DriveSpark, CC BY 3.0" },
   Creta: { img: "/media/creta.jpg", blurb: "Compact SUV", credit: "Chanokchon, CC BY-SA 4.0" },
   i20: { img: "/media/i20.jpg", blurb: "Premium hatchback", credit: "Alexander-93, CC BY-SA 4.0" },
-  Aura: { img: "/media/aura.jpg", blurb: "Compact sedan", credit: "Auto Zuto, CC BY-SA 4.0" },
+  Aura: { img: "/media/aura.webp", fallback: "/media/aura.jpg", blurb: "Compact sedan", credit: "Auto Zuto, CC BY-SA 4.0" },
 };
 
 export const TOPICS = [
