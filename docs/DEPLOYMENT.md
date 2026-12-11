@@ -5,7 +5,7 @@ The app is one container: FastAPI serves both `/api` and the built React app. It
 ## Option A: Render (Docker, with persistent disk)
 1. Push this repo to GitHub.
 2. In Render: **New → Blueprint**, pick the repo. `render.yaml` provisions the web service and a 2 GB disk at `/app/backend/data`.
-3. Set env vars: `DEMO_EMAIL`, `DEMO_PASSWORD` (so reviewers can sign in at once) and, optionally, `ANTHROPIC_API_KEY`.
+3. Set env vars: `DEMO_EMAIL`, `DEMO_PASSWORD` (so reviewers can sign in at once) and `GEMINI_API_KEY` (optional `ANTHROPIC_API_KEY`). Without any key the app still answers in grounded extractive mode.
 4. Open the service URL, sign in, and upload the four brochures so the demo has content.
 
 Persistent disks require a paid instance. On a free instance the disk is ephemeral: the SQLite database and uploads reset on every restart, so use a free hosted Postgres for `DATABASE_URL` and re-upload brochures after restarts (or use option B).
@@ -32,7 +32,7 @@ Put it behind HTTPS (Caddy, nginx, a cloud load balancer). The app marks the ses
 - [ ] `ALLOW_SIGNUP` set deliberately (`false` for a closed deployment with a seeded account)
 - [ ] `DEMO_PASSWORD` changed from the example
 - [ ] Exactly **one** worker (default)
-- [ ] Optional: `ANTHROPIC_API_KEY`; optional: build with `--build-arg WITH_FASTEMBED=1` for semantic embeddings (larger image, ~130 MB model download on first run)
+- [ ] `GEMINI_API_KEY` set as a secret in the host dashboard (never committed); optional `ANTHROPIC_API_KEY`; optional: build with `--build-arg WITH_FASTEMBED=1` for semantic embeddings (larger image, ~130 MB model download on first run)
 - [ ] Health check: `GET /api/health`
 
 ## Making sure reviewers can open everything

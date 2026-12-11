@@ -10,7 +10,11 @@ services:
       mountPath: /app/backend/data
       sizeGB: 2
     envVars:
-      - key: ANTHROPIC_API_KEY
+      - key: GEMINI_API_KEY      # secret: enter it in the Render dashboard, never in Git
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: ANTHROPIC_API_KEY   # optional second provider
         sync: false
       - key: DEMO_EMAIL
         sync: false
