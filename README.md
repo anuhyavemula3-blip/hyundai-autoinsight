@@ -7,7 +7,7 @@ An AI automotive consultant that answers questions about Hyundai vehicles **only
 | | |
 |---|---|
 | **Repository** | https://github.com/anuhyavemula3-blip/hyundai-autoinsight |
-| **Live app** | https://hyundai-autoinsight.onrender.com (free Render instance: the first request after ~15 minutes idle takes about a minute to wake) |
+| **Live app** | https://hyundai-autoinsight.vercel.app (frontend and backend both on Vercel; the first request after a quiet period can be slower while the function wakes) |
 | **Demo video** | _add your video URL here_ (script: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)) |
 | **Reviewer login** | the account set by `DEMO_EMAIL` / `DEMO_PASSWORD` on the deployment (share it with reviewers privately; it is never stored in Git), or create an account on the sign-in screen. The four brochures are pre-loaded by `scripts/seed_reviewer.py` |
 
@@ -51,17 +51,17 @@ The official PDFs from Hyundai India's website: **Alcazar, Creta, i20, Aura** (a
 
 > `backend/tests/fixtures` holds **synthetic** brochures generated for automated tests, each page stamped "TEST FIXTURE – NOT OFFICIAL HYUNDAI DATA". Don't treat them as real specifications.
 
-## Free production deployment (Render + Postgres)
+## Free production deployment (Vercel + Postgres)
 
-Render's free web service has an ephemeral disk, so accounts, chats, indexed passages **and the uploaded PDFs** are kept in a free external Postgres (the PDFs are stored in the database, so no second storage service is needed).
+The whole app runs on Vercel's free Hobby plan: the Vite frontend is a static site and the FastAPI backend is a second service under `/api` (see [vercel.json](vercel.json)). Serverless storage is ephemeral, so accounts, chats, indexed passages **and the uploaded PDFs** live in a free external Postgres (PDFs are stored in the database, so no second storage service is needed). Indexing runs inside the upload request on Vercel.
 
 1. Create a free Postgres at [Neon](https://neon.tech) (or a Supabase project, using its **Session pooler** connection string, port 5432). Copy the connection string.
-2. Render → **New → Blueprint** → select this repo. When prompted, enter the secrets: `DATABASE_URL`, `GEMINI_API_KEY` (from [Google AI Studio](https://aistudio.google.com/apikey)), `DEMO_EMAIL`, `DEMO_PASSWORD`. Nothing secret is committed.
-3. When the service is live, load the brochures (the PDFs stay on your machine, in `brochures/`):
+2. Vercel → **Add New → Project** → import this repo (it reads `vercel.json`). Under **Environment Variables** add: `DATABASE_URL`, `GEMINI_API_KEY` (from [Google AI Studio](https://aistudio.google.com/apikey)), `DEMO_EMAIL`, `DEMO_PASSWORD`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `GEMINI_FALLBACK_MODELS=gemini-3.6-flash,gemini-3.8-flash`, `EMBEDDING_BACKEND=hashing`, `ALLOW_SIGNUP=true`. Nothing secret is committed.
+3. When it is live, load the brochures (the PDFs stay on your machine, in `brochures/`):
    ```bash
-   REVIEWER_EMAIL=<DEMO_EMAIL> REVIEWER_PASSWORD=<DEMO_PASSWORD> python scripts/seed_reviewer.py https://<your-service>.onrender.com --ask
+   REVIEWER_EMAIL=<DEMO_EMAIL> REVIEWER_PASSWORD=<DEMO_PASSWORD> python scripts/seed_reviewer.py https://<your-project>.vercel.app --ask
    ```
-4. Put the live URL in the table above. Details and limits: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+4. Put the live URL in the table above. Limits: requests up to about 4.5 MB (brochures here are 1.4-2.8 MB); a Docker/Render alternative is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Two answer modes
 

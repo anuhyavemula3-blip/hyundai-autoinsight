@@ -65,3 +65,19 @@ def test_pdf_survives_loss_of_local_disk(authed, library):
     r = authed.get(f"/api/documents/{doc_id}/file")
     assert r.status_code == 200 and r.content.startswith(b"%PDF-")
     assert os.path.exists(path)
+
+
+def test_pdf_served_when_recorded_path_is_unusable(authed, library, tmp_path):
+    """A document uploaded on another host records a path that does not exist here; the DB copy is still served."""
+    from app.db import session_factory
+    from app.models import Document
+
+    doc_id = next(iter(library.values()))
+    with session_factory()() as db:
+        d = db.get(Document, doc_id)
+        blocker = tmp_path / "blocker"
+        blocker.write_text("a file, so nothing can be created beneath it")
+        d.storage_path = str(blocker / "x.pdf")
+        db.commit()
+    r = authed.get(f"/api/documents/{doc_id}/file")
+    assert r.status_code == 200 and r.content.startswith(b"%PDF-")

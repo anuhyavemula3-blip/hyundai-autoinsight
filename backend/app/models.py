@@ -130,6 +130,14 @@ def ensure_local_pdf(db, doc: "Document") -> bool:
     f = db.get(DocumentFile, doc.id)
     if not f:
         return False
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_bytes(f.data)
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(f.data)
+    except OSError:  # the recorded path belongs to another host (e.g. uploaded on Render) or is read-only
+        import tempfile
+
+        p = Path(tempfile.gettempdir()) / "autoinsight-pdfs" / f"{doc.id}.pdf"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(f.data)
+        doc.storage_path = str(p)  # points at the local cache for this process
     return True
