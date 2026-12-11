@@ -61,7 +61,6 @@ export default function App() {
           </a>
         </nav>
         <div className="rail-foot">
-          <div className="rail-tools"><span>Theme</span><ThemeToggle /></div>
           <div className="who" title={user.email}>
             <span className="avatar" aria-hidden="true">{(user.name || user.email)[0].toUpperCase()}</span>
             <span className="who-text"><strong>{user.name}</strong><small>{user.email}</small></span>
@@ -70,6 +69,11 @@ export default function App() {
         </div>
       </aside>
       <main id="main" className="main">
+        <header className="topbar">
+          <a className="topbar-brand" href="#/chat" aria-label="AutoInsight home"><Logo size={26} /></a>
+          <h1 className="topbar-title">{route.page === "library" ? "Library" : "Assistant"}</h1>
+          <ThemeToggle />
+        </header>
         <div key={route.page} className="view">
           {route.page === "library" ? <Library /> : <Chat conversationId={route.id} />}
         </div>
