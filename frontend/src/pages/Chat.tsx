@@ -3,7 +3,7 @@ import { api, pdfUrl } from "../api";
 import { go } from "../App";
 import { Icon } from "../icons";
 import { Markdown } from "../components/Markdown";
-import { Scene } from "../components/Scene";
+import { FLEET, TOPICS, topicQuestion } from "../components/fleet";
 import type { ChatStatus, Conversation, LibrarySummary, Message, Source, TraceStep } from "../types";
 
 function starters(lib: LibrarySummary | null): string[] {
@@ -185,6 +185,9 @@ export function Chat({ conversationId }: { conversationId: number | null }) {
     refreshConvs();
   }
 
+  const [picked, setPicked] = useState<string[]>([]);
+  const togglePick = (m: string) => setPicked((p) => (p.includes(m) ? p.filter((x) => x !== m) : p.length >= 2 ? [p[1], m] : [...p, m]));
+  const fleet = (lib?.models ?? []).map((m) => m.model).filter((m) => m !== "Unlabelled");
   const empty = messages.length === 0 && !pending;
   const noDocs = lib !== null && lib.ready_documents === 0;
   const prompts = starters(lib);
@@ -234,13 +237,12 @@ export function Chat({ conversationId }: { conversationId: number | null }) {
           {empty && (
             <div className="welcome">
               <section className="hero">
-                <Scene variant="hero" />
                 <div className="hero-copy">
                   <h1 className="reveal">{noDocs ? <>Add a brochure to <em>get started</em></> : <>What would you like to <em>know</em>?</>}</h1>
                   <p className="reveal" style={{ ["--d" as string]: "120ms" }}>
                     {noDocs
                       ? "The assistant answers only from brochures you upload, so there is nothing to search yet."
-                      : "Ask about features, specs, variants or which model fits a customer. Answers cite the brochure page."}
+                      : "Pick a model, or two to compare, then choose a topic or type your own question."}
                   </p>
                   {noDocs && (
                     <button className="btn primary lg reveal" style={{ ["--d" as string]: "240ms" }} onClick={() => go("/library")}>
@@ -249,6 +251,42 @@ export function Chat({ conversationId }: { conversationId: number | null }) {
                   )}
                 </div>
               </section>
+              {!noDocs && fleet.length > 0 && (
+                <>
+                  <ul className="fleet" aria-label="Vehicles in your library">
+                    {fleet.map((m, i) => {
+                      const v = FLEET[m];
+                      const on = picked.includes(m);
+                      return (
+                        <li key={m} className="reveal" style={{ ["--d" as string]: `${160 + i * 60}ms` }}>
+                          <button type="button" className={`vcard ${on ? "on" : ""}`} aria-pressed={on} onClick={() => togglePick(m)}
+                            title={v ? `Photo: ${v.credit}` : undefined}>
+                            {v ? <img src={v.img} alt={`Hyundai ${m}`} loading="lazy" decoding="async" /> : <span className="vph" aria-hidden="true" />}
+                            <span className="vmeta">
+                              <b>{m}</b>
+                              <small>{v?.blurb ?? "Brochure"}</small>
+                            </span>
+                            <span className="vtick" aria-hidden="true"><Icon name="check" size={14} /></span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <div className="shortcuts" role="group" aria-label="Topic shortcuts">
+                    {picked.length === 2 && (
+                      <button type="button" className="chip go-compare" onClick={() => send(`Compare the ${picked[0]} and ${picked[1]} in a table on engine, safety, comfort and technology`)}>
+                        <Icon name="compare" size={16} />Compare {picked[0]} vs {picked[1]}
+                      </button>
+                    )}
+                    {TOPICS.filter((t) => t.key !== "variants" || picked.length !== 2).map((t) => (
+                      <button type="button" key={t.key} className="chip" onClick={() => send(topicQuestion(t.key, picked, fleet))}>
+                        <Icon name={t.icon} size={16} />{t.label}
+                      </button>
+                    ))}
+                    {picked.length > 0 && <button type="button" className="chip quiet" onClick={() => setPicked([])}>Clear</button>}
+                  </div>
+                </>
+              )}
               {!noDocs && prompts.length > 0 && (
                 <div className="starters" role="group" aria-label="Suggested questions">
                   {prompts.map((p, i) => (

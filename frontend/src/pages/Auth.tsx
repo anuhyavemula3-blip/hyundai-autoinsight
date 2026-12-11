@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { api } from "../api";
 import { Icon, Logo } from "../icons";
-import { Scene } from "../components/Scene";
+import { Backdrop } from "../components/Backdrop";
 import { ThemeToggle } from "../components/ThemeToggle";
 import type { User } from "../types";
 
@@ -31,7 +31,7 @@ export function Auth({ onAuthed }: { onAuthed: (u: User) => void }) {
   const isLogin = mode === "login";
   return (
     <div className="auth">
-      <Scene variant="full" />
+      <Backdrop />
       <ThemeToggle />
 
       <section className="auth-brand" aria-label="About">

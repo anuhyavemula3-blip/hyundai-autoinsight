@@ -2,6 +2,13 @@ import { useId, type ReactNode, type SVGProps } from "react";
 
 // One drawn icon set: 20px grid, 1.75 stroke, round caps. Paths authored for this app.
 const paths: Record<string, ReactNode> = {
+  spark: <><path d="M10 3v4M10 13v4M3 10h4M13 10h4" /><path d="m5.500 5.500 2 2M12.500 12.500l2 2M14.500 5.500l-2 2M7.500 12.500l-2 2" /></>,
+  bolt: <path d="M11 2.500 4.500 11H10l-1 6.500L15.500 9H10z" />,
+  shield: <><path d="M10 2.500 4 5v4.500c0 3.700 2.500 6.300 6 8 3.500-1.700 6-4.300 6-8V5z" /><path d="m7.500 10 2 2 3.500-4" /></>,
+  seat: <><path d="M6 3.500c1 0 1.500.7 1.500 1.700L8 11h5.500a2 2 0 0 1 2 2V15" /><path d="M5 15.500h11M8 11l-.5 4.500" /></>,
+  chip: <><rect x="5.500" y="5.500" width="9" height="9" rx="1.500" /><path d="M8 2.500v3M12 2.500v3M8 14.500v3M12 14.500v3M2.500 8h3M2.500 12h3M14.500 8h3M14.500 12h3" /></>,
+  layers: <><path d="m10 3 7 3.500-7 3.500-7-3.500z" /><path d="m3 10 7 3.500 7-3.500M3 13.500 10 17l7-3.500" /></>,
+  compare: <><path d="M7 4 3.500 7.500 7 11M13 9l3.500 3.500L13 16" /><path d="M3.500 7.500H12M16.500 12.500H8" /></>,
   chat: <path d="M4 5.5A2.500 2.500 0 0 1 6.500 3h7A2.500 2.500 0 0 1 16 5.500v5a2.500 2.500 0 0 1-2.500 2.500H9l-3.500 3v-3A2.500 2.500 0 0 1 4 10.500z" />,
   library: <><path d="M4 4.500h3.500v11H4z" /><path d="M9 4.500h3.500v11H9z" /><path d="m14.200 5.200 3-.8 2 10.600-3 .8z" transform="translate(-1.500 .5)" /></>,
   upload: <><path d="M10 13V4.500" /><path d="m6.500 7.500 3.500-3.500 3.500 3.500" /><path d="M4 12.500v2A1.500 1.500 0 0 0 5.500 16h9a1.500 1.500 0 0 0 1.500-1.500v-2" /></>,
