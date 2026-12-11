@@ -1,4 +1,4 @@
-import type { ReactNode, SVGProps } from "react";
+import { useId, type ReactNode, type SVGProps } from "react";
 
 // One drawn icon set: 20px grid, 1.75 stroke, round caps. Paths authored for this app.
 const paths: Record<string, ReactNode> = {
@@ -21,7 +21,7 @@ const paths: Record<string, ReactNode> = {
   eyeOff: <><path d="M3 3l14 14" /><path d="M8.200 5.200A7 7 0 0 1 10 5c5 0 7.500 5 7.500 5a12 12 0 0 1-2.200 2.800M6 6.400A11.500 11.500 0 0 0 2.500 10S5 15 10 15c1 0 2-.2 2.800-.6" /></>,
   history: <><path d="M3.500 10a6.500 6.500 0 1 0 2-4.700" /><path d="M3.500 4v3.500H7" /><path d="M10 6.500V10l2.500 1.500" /></>,
   search: <><circle cx="9" cy="9" r="4.500" /><path d="m12.500 12.500 3.500 3.500" /></>,
-  spark: <path d="M10 3.500v4M10 12.500v4M3.500 10h4M12.500 10h4" />,
+  arrow: <><path d="M4.500 10h11" /><path d="m11 5.500 4.500 4.500-4.500 4.500" /></>,
   chevron: <path d="m7 8 3 3 3-3" />,
 };
 
@@ -36,12 +36,21 @@ export function Icon({ name, size = 20, ...rest }: { name: IconName; size?: numb
   );
 }
 
+/** Mark: two converging road lines forming an A, crossed by a headlight streak. */
 export function Logo({ size = 28 }: { size?: number }) {
+  const g = useId().replace(/:/g, "");
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="var(--accent)" />
-      <path d="M7 21.500c3-.2 4.400-3 6-7s3.200-6 5.500-6c2.500 0 3.500 2.500 6.500 2.500" fill="none" stroke="#fff" strokeWidth="2.400" strokeLinecap="round" />
-      <circle cx="24.500" cy="21.500" r="2.200" fill="#7FC4F2" />
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className="logo">
+      <defs>
+        <linearGradient id={`lg-${g}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#1a3d70" />
+          <stop offset="1" stopColor="#060a12" />
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="9" fill={`url(#lg-${g})`} />
+      <rect x=".5" y=".5" width="31" height="31" rx="8.500" fill="none" stroke="#9cc8ff" strokeOpacity=".28" />
+      <path d="M8 24 16 8l8 16" fill="none" stroke="#e8f3ff" strokeWidth="2.600" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M11.600 19.400h8.800" stroke="#ffb86b" strokeWidth="2.400" strokeLinecap="round" />
     </svg>
   );
 }

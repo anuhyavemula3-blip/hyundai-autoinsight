@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type DragEvent } from "react"
 import { api, pdfUrl } from "../api";
 import { go } from "../App";
 import { Icon } from "../icons";
+import { Scene } from "../components/Scene";
 import type { Doc } from "../types";
 
 export const MODEL_NAMES = [
@@ -122,17 +123,30 @@ export function Library() {
   }
 
   const onDrop = (e: DragEvent) => { e.preventDefault(); setDrag(false); if (e.dataTransfer.files.length) upload(e.dataTransfer.files); };
-  const ready = docs?.filter((d) => d.status === "ready").length ?? 0;
+  const readyDocs = docs?.filter((d) => d.status === "ready") ?? [];
+  const ready = readyDocs.length;
+  const pages = readyDocs.reduce((n, d) => n + d.pages, 0);
+  const passages = readyDocs.reduce((n, d) => n + d.chunk_count, 0);
 
   return (
     <div className="page">
       <datalist id="model-names">{MODEL_NAMES.map((m) => <option key={m} value={m} />)}</datalist>
       <header className="page-head">
-        <div>
-          <h1>Library</h1>
-          <p className="muted">Brochures are read, split into searchable passages and indexed as soon as they upload.</p>
+        <Scene variant="strip" />
+        <div className="page-head-copy">
+          <h1 className="reveal">Library</h1>
+          <p className="reveal" style={{ ["--d" as string]: "100ms" }}>Brochures are read, split into searchable passages and indexed as soon as they upload.</p>
+          {ready > 0 && (
+            <button className="btn primary lg reveal" style={{ ["--d" as string]: "200ms" }} onClick={() => go("/chat")}>
+              <Icon name="chat" size={18} />Ask a question
+            </button>
+          )}
         </div>
-        {ready > 0 && <button className="btn primary" onClick={() => go("/chat")}><Icon name="chat" size={18} />Ask a question</button>}
+        <dl className="stats reveal" style={{ ["--d" as string]: "160ms" }}>
+          <div><dt>Brochures ready</dt><dd>{ready}</dd></div>
+          <div><dt>Pages read</dt><dd>{pages.toLocaleString()}</dd></div>
+          <div><dt>Passages indexed</dt><dd>{passages.toLocaleString()}</dd></div>
+        </dl>
       </header>
 
       <section
@@ -179,14 +193,14 @@ export function Library() {
       )}
 
       {docs && docs.length > 0 && (
-        <>
+        <div className="lib-body">
           <div className="doc-head" aria-hidden="true">
             <span>Document</span><span>Model</span><span>Uploaded</span><span>Status</span><span />
           </div>
           <ul className="doc-list" aria-label="Uploaded brochures">
             {docs.map((d) => <Row key={`${d.id}-${d.status}-${d.model}`} d={d} onChange={load} />)}
           </ul>
-        </>
+        </div>
       )}
     </div>
   );

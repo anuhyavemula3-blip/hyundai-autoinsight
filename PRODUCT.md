@@ -9,13 +9,13 @@ Hyundai AutoInsight is a RAG-backed consultant for Hyundai vehicles. Users uploa
 - Both need to *trust* a number before saying it. Provenance is the product.
 
 ## Mode
-**Operate.** A task tool: scanability, consistency and familiarity beat novelty. Restrained color, one type family, standard navigation (side rail → bottom tabs on phones).
+**Operate, with an expressive brand layer.** Task screens (answers, tables, documents) stay scannable and familiar: standard navigation (side rail → bottom tabs on phones). Entry and empty states (sign-in, welcome, library header) are cinematic: night-drive imagery, display type, polished motion. See DESIGN.md.
 
 ## Brand and tone
-Calm, precise, plain-spoken. Hyundai-adjacent navy as the single accent; never the Hyundai logo or wordmark (independent tool). Copy names actions ("Upload brochures", "Open page 12") and errors say what happened and what to do. No emoji, no marketing language, no exclamation marks.
+Calm, precise, plain-spoken. Dark night-road palette with signal-blue as the action color and a warm headlight amber as the accent; never the Hyundai logo or wordmark (independent tool). Copy names actions ("Upload brochures", "Open page 12") and errors say what happened and what to do. No emoji, no marketing language, no exclamation marks.
 
 ## Anti-references
-Generic "AI chat" gradients and sparkle icons; dashboards of hero metrics; glassmorphism; cards-in-cards.
+Generic "AI chat" gradients and sparkle icons; glassmorphism; cards-in-cards; stock-photo hero banners.
 
 ## Principles
 1. Show the source next to the claim.

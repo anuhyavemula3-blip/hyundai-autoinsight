@@ -1,33 +1,31 @@
-# Design system
+# Design system: night drive
 
-Built following [Impeccable](https://github.com/pbakaus/impeccable): Operate mode, restrained palette, one family, fixed type scale, designed states, and its "craft floor" bans (no eyebrow labels, side-stripe borders, gradient text, nested cards, emoji-as-icons, decorative motion).
+A ground-up redesign (branch `ui-redesign`). Two registers share one system:
 
-## Color (light, chosen for daylight desk use)
+- **Brand** (sign-in, assistant welcome, library header): cinematic, expressive, motion-led. A night road, light trails and a car, in original vector art with no stock photography or Hyundai marks.
+- **Product** (answers, tables, document rows, forms): calm, dense, legible. The scene never sits behind reading text.
+
+## Color (dark only, chosen for the night-road concept and low glare)
 | Token | Value | Use |
 |---|---|---|
-| `--bg` | `#f3f5f8` | App background |
-| `--panel` | `#ffffff` | Content surfaces |
-| `--panel-2` | `#e8ecf2` | Second neutral: rail, table heads |
-| `--ink` / `--ink-2` / `--ink-3` | `#101a2b` / `#435063` / `#596578` | Text; all ≥ 4.5:1 on panel and bg |
-| `--accent` | `#00316b` | Primary action, selection, citations only |
-| `--accent-tint` | `#e3ebf7` | Selected/active surfaces, citation chips |
-| `--ok` `--warn` `--bad` | `#17663f` `#7d4e08` `#a5231b` + tints | Support level, processing result, errors |
-| `--focus` | `#1f6feb` | Keyboard focus ring (2 px + 3 px glow on inputs) |
+| `--bg` / `--bg-2` | `#060a12` / `#090f1b` | Page, table well |
+| `--surface` / `-2` / `-3` | `#0d1422` / `#131c2e` / `#1a2539` | Panels, hover, chips |
+| `--ink` / `-2` / `-3` | `#eef3fb` / `#b7c3d8` / `#8b9bb5` | Text, all ≥ 4.5:1 on surfaces |
+| `--accent` | `#46b9ff` | Primary action, focus, citations (signal blue) |
+| `--amber` | `#ffb86b` | Headlight accent: emphasis word, numerals, progress glow |
+| `--ok` `--warn` `--bad` | `#52e0a1` `#ffc65c` `#ff8478` | Support level, processing, errors (with tints) |
 
 ## Type
-Hanken Grotesk (system sans fallback) for everything. Fixed rem scale, ratio ≈1.2: 12 / 13 / 15 / 17 / 20 / 24 / 30 px. Tabular numerals on, so spec columns align. Prose measure capped at 72ch; tables run wider inside a scroll container.
+Bricolage Grotesque (display, 700-800, tight tracking) for headings and numerals; Instrument Sans for body and UI. Display scale is fluid (`clamp`) up to ~5.2rem on sign-in; product text stays 13-17px. Tabular numerals everywhere.
 
-## Shape and depth
-Radii 6 / 10 / 14. Shadow only on the assistant answer and composer, offset + soft blur. Hairline borders elsewhere.
-
-## Components and states
-Buttons (primary / ghost / danger / small), inputs, pills (ok / warn / bad / info / plain), citation chips, disclosure panels, drop zone, document rows, progress bar. All have hover, focus-visible, disabled; async ones have loading; documents have processing and failed; lists have skeleton and empty states; destructive actions confirm inline (no modals).
-
-## Layout
-Side rail (second neutral) + content. ≤ 820 px: rail becomes a bottom tab bar. The Library switches from a table to stacked rows by **container width**, since the rail changes the column's width independent of the window. Comparison tables scroll horizontally inside their own region with a sticky first column.
-
-## Browser surfaces themed
-Text selection, caret color, thin scrollbars, focus rings, tabular numerals, `prefers-reduced-motion`.
+## Imagery (`components/Scene.tsx`)
+Layered scene: sky gradient, parallax city silhouette, wet road with moving lane dashes, canvas light trails and bokeh, an SVG SUV with reflection, headlight beam and spinning wheels, vignette and film grain. Pointer parallax on desktop. Variants: `full` (sign-in), `hero` (assistant welcome), `strip` (library header, trails only). To use real photography, replace the `.scene-car` layer with an `<img>` and keep the trails and vignette above it.
 
 ## Motion
-150–250 ms ease-out on state changes only (hover, progress, disclosure, citation flash). No page-load choreography.
+- Entrance: `reveal` rise-and-fade with per-element delay; car drives in on load; view transition on route change.
+- Ambient: light trails, lane dashes, wheel spin, suspension bob, lamp flicker (all paused off-screen).
+- Feedback: button sheen sweep, starter tiles lift, composer glow, headlight "scan" bar while searching, citation flash, upload drop pulse.
+- `prefers-reduced-motion`: animations collapse to instant, trails render one static frame.
+
+## Layout
+Left rail (labels, light-beam underline on current page) + content. At 820px the rail becomes a bottom tab bar and conversation history becomes a slide-over. The library switches table to stacked rows by container width.

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { api } from "../api";
 import { Icon, Logo } from "../icons";
+import { Scene } from "../components/Scene";
 import type { User } from "../types";
 
 export function Auth({ onAuthed }: { onAuthed: (u: User) => void }) {
@@ -29,24 +30,33 @@ export function Auth({ onAuthed }: { onAuthed: (u: User) => void }) {
   const isLogin = mode === "login";
   return (
     <div className="auth">
+      <Scene variant="full" />
+
       <section className="auth-brand" aria-label="About">
-        <div className="brand"><Logo size={32} /><span className="brand-name">Hyundai AutoInsight</span></div>
+        <div className="brand reveal" style={{ ["--d" as string]: "0ms" }}>
+          <Logo size={36} />
+          <span className="brand-name">Hyundai Auto<b>Insight</b></span>
+        </div>
+
         <div className="auth-pitch">
-          <h1>Answers from the brochure, not from memory.</h1>
-          <p>
+          <h1 className="reveal" style={{ ["--d" as string]: "120ms" }}>
+            Answers from the <em>brochure</em>, not from memory.
+          </h1>
+          <p className="reveal" style={{ ["--d" as string]: "240ms" }}>
             Upload Hyundai brochures, then ask about features, variants and trade-offs. Every answer cites the page it
             came from, and says so plainly when the brochures don&rsquo;t cover something.
           </p>
-          <ul className="auth-points">
-            <li><Icon name="check" size={18} />Feature lists and spec comparisons as tables</li>
-            <li><Icon name="check" size={18} />Variant-by-variant differences</li>
-            <li><Icon name="check" size={18} />Model recommendations from what a customer needs</li>
+          <ul className="readout reveal" style={{ ["--d" as string]: "360ms" }}>
+            <li><span>01</span>Spec comparisons as tables</li>
+            <li><span>02</span>Variant-by-variant differences</li>
+            <li><span>03</span>Recommendations from a customer&rsquo;s needs</li>
           </ul>
         </div>
+
         <p className="auth-fine">Independent tool. Not affiliated with or endorsed by Hyundai Motor.</p>
       </section>
 
-      <section className="auth-panel">
+      <section className="auth-panel reveal" style={{ ["--d" as string]: "200ms" }}>
         <form className="auth-form" onSubmit={submit} noValidate>
           <h2>{isLogin ? "Sign in" : "Create your account"}</h2>
           <p className="muted">{isLogin ? "Welcome back. Your library and chats are waiting." : "Your brochures and chats stay private to your account."}</p>
@@ -77,8 +87,9 @@ export function Auth({ onAuthed }: { onAuthed: (u: User) => void }) {
 
           {error && <p className="form-error" role="alert"><Icon name="alert" size={18} />{error}</p>}
 
-          <button className="btn primary block" type="submit" disabled={busy || !email || !password}>
+          <button className="btn primary block lg" type="submit" disabled={busy || !email || !password}>
             {busy ? "One moment…" : isLogin ? "Sign in" : "Create account"}
+            {!busy && <Icon name="arrow" size={18} />}
           </button>
 
           <p className="switch">

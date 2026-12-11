@@ -3,6 +3,7 @@ import { api, pdfUrl } from "../api";
 import { go } from "../App";
 import { Icon } from "../icons";
 import { Markdown } from "../components/Markdown";
+import { Scene } from "../components/Scene";
 import type { ChatStatus, Conversation, LibrarySummary, Message, Source, TraceStep } from "../types";
 
 function starters(lib: LibrarySummary | null): string[] {
@@ -85,6 +86,7 @@ function Assistant({ m }: { m: Message }) {
 
   return (
     <article className="msg assistant" ref={ref} aria-label="Assistant answer">
+      <header className="msg-head"><span className="orb" aria-hidden="true" />AutoInsight</header>
       <Markdown text={m.content} onCite={onCite} />
       <footer className="msg-foot">
         {sup && <span className={`pill ${sup.cls}`}><Icon name={sup.icon} size={14} />{sup.text}</span>}
@@ -219,19 +221,32 @@ export function Chat({ conversationId }: { conversationId: number | null }) {
         <div className="thread" ref={threadRef} role="log" aria-live="polite" aria-label="Conversation">
           {empty && (
             <div className="welcome">
-              <h1>{noDocs ? "Add a brochure to get started" : "What would you like to know?"}</h1>
-              {noDocs ? (
-                <>
-                  <p>The assistant answers only from brochures you upload, so there is nothing to search yet.</p>
-                  <button className="btn primary" onClick={() => go("/library")}><Icon name="upload" size={18} />Upload brochures</button>
-                </>
-              ) : (
-                <>
-                  <p>Ask about features, specs, variants or which model fits a customer. Answers cite the brochure page.</p>
-                  <div className="starters">
-                    {prompts.map((p) => <button key={p} className="starter" onClick={() => send(p)}>{p}</button>)}
-                  </div>
-                </>
+              <section className="hero">
+                <Scene variant="hero" />
+                <div className="hero-copy">
+                  <h1 className="reveal">{noDocs ? <>Add a brochure to <em>get started</em></> : <>What would you like to <em>know</em>?</>}</h1>
+                  <p className="reveal" style={{ ["--d" as string]: "120ms" }}>
+                    {noDocs
+                      ? "The assistant answers only from brochures you upload, so there is nothing to search yet."
+                      : "Ask about features, specs, variants or which model fits a customer. Answers cite the brochure page."}
+                  </p>
+                  {noDocs && (
+                    <button className="btn primary lg reveal" style={{ ["--d" as string]: "240ms" }} onClick={() => go("/library")}>
+                      <Icon name="upload" size={18} />Upload brochures
+                    </button>
+                  )}
+                </div>
+              </section>
+              {!noDocs && prompts.length > 0 && (
+                <div className="starters" role="group" aria-label="Suggested questions">
+                  {prompts.map((p, i) => (
+                    <button key={p} className="starter reveal" style={{ ["--d" as string]: `${320 + i * 70}ms` }} onClick={() => send(p)}>
+                      <span className="n">0{i + 1}</span>
+                      <span className="q">{p}</span>
+                      <Icon name="arrow" size={18} className="go" />
+                    </button>
+                  ))}
+                </div>
               )}
             </div>
           )}
@@ -246,7 +261,8 @@ export function Chat({ conversationId }: { conversationId: number | null }) {
 
           {pending && (
             <article className="msg assistant thinking" aria-busy="true" aria-label="Searching brochures">
-              <p className="muted">Searching your brochures…</p>
+              <header className="msg-head"><span className="orb live" aria-hidden="true" />Searching your brochures…</header>
+              <span className="scan" aria-hidden="true" />
               <span className="skeleton w90" /><span className="skeleton w70" /><span className="skeleton w50" />
             </article>
           )}

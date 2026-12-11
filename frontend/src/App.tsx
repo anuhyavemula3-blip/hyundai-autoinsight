@@ -38,17 +38,19 @@ export default function App() {
     go("/chat");
   }, []);
 
-  if (user === undefined) return <div className="boot" role="status" aria-label="Loading"><Logo size={36} /></div>;
+  if (user === undefined) {
+    return <div className="boot" role="status" aria-label="Loading"><Logo size={44} /><span className="boot-bar" /></div>;
+  }
   if (user === null) return <Auth onAuthed={setUser} />;
 
   return (
     <div className="shell">
       <a className="skip" href="#main">Skip to content</a>
       <aside className="rail">
-        <div className="brand">
-          <Logo />
-          <span className="brand-name">AutoInsight</span>
-        </div>
+        <a className="brand" href="#/chat" aria-label="AutoInsight home">
+          <Logo size={34} />
+          <span className="brand-name">Auto<b>Insight</b></span>
+        </a>
         <nav aria-label="Primary" className="nav">
           <a href="#/chat" className="nav-link" aria-current={route.page === "chat" ? "page" : undefined}>
             <Icon name="chat" /><span>Assistant</span>
@@ -66,7 +68,9 @@ export default function App() {
         </div>
       </aside>
       <main id="main" className="main">
-        {route.page === "library" ? <Library /> : <Chat conversationId={route.id} />}
+        <div key={route.page} className="view">
+          {route.page === "library" ? <Library /> : <Chat conversationId={route.id} />}
+        </div>
       </main>
     </div>
   );
