@@ -1,0 +1,12 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+sqlalchemy>=2.0
+pdfplumber>=0.11
+numpy>=1.26
+anthropic>=0.40
+python-multipart>=0.0.9
+pydantic-settings>=2.2
+email-validator>=2.1
+# Optional: real semantic embeddings (ONNX, CPU). Falls back to the built-in hashing embedder if absent.
+# fastembed>=0.3
+# Postgres in production: psycopg[binary]>=3.1

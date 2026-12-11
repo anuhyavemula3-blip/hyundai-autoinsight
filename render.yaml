@@ -1,0 +1,20 @@
+# Render Blueprint: one Docker web service with a persistent disk for SQLite + uploaded PDFs.
+services:
+  - type: web
+    name: hyundai-autoinsight
+    runtime: docker
+    plan: starter            # a persistent disk needs a paid instance; see docs/DEPLOYMENT.md for the free alternative
+    healthCheckPath: /api/health
+    disk:
+      name: data
+      mountPath: /app/backend/data
+      sizeGB: 2
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: DEMO_EMAIL
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: EMBEDDING_BACKEND
+        value: hashing

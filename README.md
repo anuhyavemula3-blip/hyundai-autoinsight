@@ -1,0 +1,91 @@
+# Hyundai AutoInsight
+
+An AI automotive consultant that answers questions about Hyundai vehicles **only from brochures you upload**. It lists features, compares models and variants in tables, recommends a model from a customer's needs, cites the brochure page for every claim, and says so plainly when the brochures don't cover something.
+
+> Independent project. Not affiliated with or endorsed by Hyundai Motor.
+
+| | |
+|---|---|
+| **Repository** | _add your GitHub URL here_ |
+| **Live app** | _add your deployed URL here_ (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)) |
+| **Demo video** | _add your video URL here_ (script: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)) |
+| **Reviewer login** | create an account on the sign-in screen, or use the seeded `DEMO_EMAIL` / `DEMO_PASSWORD` from your deployment's env vars |
+
+## What it does (mapped to the brief)
+
+| Requirement | Where it lives |
+|---|---|
+| **1. Authentication** | Email + password. scrypt-hashed passwords, server-side sessions in an `HttpOnly`, `SameSite=Lax` cookie, login rate-limiting, every API route except register/login/health requires a session. [`routers/auth.py`](backend/app/routers/auth.py), [`security.py`](backend/app/security.py) |
+| **2. Document management** | Upload (drag-and-drop, multi-file), list with name / vehicle model / upload date / processing status, view the PDF, edit the model, reprocess, delete. Brochures are parsed and indexed automatically in the background with a visible progress state. [`routers/documents.py`](backend/app/routers/documents.py), [`rag/ingest.py`](backend/app/rag/ingest.py) |
+| **3. AI chat** | Persistent conversations, follow-ups that keep the vehicle in context, cited answers. [`routers/chat.py`](backend/app/routers/chat.py), [`pages/Chat.tsx`](frontend/src/pages/Chat.tsx) |
+| **4. Agent capabilities** | Alcazar feature lists · Alcazar vs Creta · Alcazar variant-vs-variant · i20 vs Aura recommendation · engine / safety / comfort / technology / performance comparison · requirement-based recommendations. Refuses and says so when a brochure doesn't support an answer. [`agent/`](backend/app/agent) |
+| **5. Deliverables** | Responsive web app (desktop, tablet, phone) · FastAPI backend · SQLite/Postgres via SQLAlchemy · real hybrid RAG · 20 automated tests · Docker + Render blueprint |
+
+## Quick start
+
+**Needs:** Python 3.11+ and Node 20+. No API key required.
+
+```bash
+# 1. backend
+cd backend
+python -m venv .venv
+. .venv/bin/activate            # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp ../.env.example ../.env      # optional: add ANTHROPIC_API_KEY, demo account
+
+# 2. frontend (build once, the API serves it)
+cd ../frontend && npm install && npm run build
+
+# 3. run
+cd ../backend && uvicorn app.main:app --port 8000
+```
+
+Open <http://localhost:8000>, create an account, go to **Library**, upload brochure PDFs, then ask questions in **Assistant**.
+
+Hot-reload development: run `uvicorn app.main:app --reload` in `backend/` and `npm run dev` in `frontend/` (Vite proxies `/api` to port 8000, open <http://localhost:5173>).
+
+**Docker:** `cp .env.example .env && docker compose up --build` then open <http://localhost:8000>.
+
+### Which brochures to upload
+The official PDFs from Hyundai India's website: **Alcazar, Creta, i20, Aura** (and any others). They are not bundled in this repo. The assistant is only as good as what you give it, and it won't answer from memory.
+
+> `backend/tests/fixtures` holds **synthetic** brochures generated for automated tests, each page stamped "TEST FIXTURE – NOT OFFICIAL HYUNDAI DATA". Don't treat them as real specifications.
+
+## Two answer modes
+
+| | **With `ANTHROPIC_API_KEY`** | **Without a key** |
+|---|---|---|
+| Who writes the answer | Claude, in a tool-use loop that can only learn facts through `search_brochures` | A deterministic planner assembles tables from retrieved brochure lines |
+| Strength | Natural prose, nuanced recommendations, follow-ups | Fully offline, zero cost, every cell is verbatim brochure text |
+| Guardrails | System prompt forbids outside facts; hallucinated citations are stripped; a `SUPPORT:` self-rating is surfaced | Cells with no evidence read "Not stated in the uploaded brochures" |
+| UI | Badge: "Claude + brochure retrieval" | Badge: "Assembled from brochure text" |
+
+If the API call fails, the app falls back to the offline mode instead of erroring, and the "How this was answered" panel says so.
+
+## Configuration
+
+See [`.env.example`](.env.example). Key settings: `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `EMBEDDING_BACKEND` (`auto` | `fastembed` | `hashing`), `DATABASE_URL`, `UPLOAD_DIR`, `MAX_UPLOAD_MB`, `ALLOW_SIGNUP`, `DEMO_EMAIL`, `DEMO_PASSWORD`.
+
+For real semantic embeddings install the optional extra: `pip install fastembed` (downloads `BAAI/bge-small-en-v1.5`, ~130 MB, on first use). Existing documents are re-embedded automatically when the backend changes.
+
+## Tests
+
+```bash
+cd backend && pip install -r requirements-dev.txt && python -m pytest -q     # 20 tests
+cd frontend && npm run build                                                  # type-check + bundle
+```
+
+The suite covers: auth and per-user isolation, upload validation, duplicate and image-only PDFs, table and text-matrix variant parsing, the five assignment scenarios, refusal of unsupported questions (price, heads-up display, 0–100 time), missing-brochure callouts, follow-up context, and the Claude tool loop with a scripted client (citation sanitising, API-failure fallback).
+
+## Documentation
+- [Architecture and RAG design](docs/ARCHITECTURE.md): data model, ingestion, retrieval, agent, anti-hallucination controls, security, trade-offs
+- [Deployment guide](docs/DEPLOYMENT.md)
+- [Demo video script](docs/DEMO_SCRIPT.md)
+- [`PRODUCT.md`](PRODUCT.md) and [`DESIGN.md`](DESIGN.md): users, tone and design system (built with the [Impeccable](https://github.com/pbakaus/impeccable) design guidance)
+
+## Known limitations
+- **Scanned / image-only PDFs** are rejected with a clear message; OCR is not included.
+- **Brochures with graphics-only variant grids** (feature tick-marks drawn as images) can't be read; text-based tables and text matrices are.
+- Prices and on-road costs are usually absent from brochures, so the assistant says it can't answer them.
+- The retrieval index is cached per process: run **one** uvicorn worker (the default in Docker), or add a shared invalidation signal before scaling out.
+- Uploads are stored on local disk; on hosts with ephemeral disks, attach a volume (see deployment guide).

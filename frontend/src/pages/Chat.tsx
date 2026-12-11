@@ -1,0 +1,269 @@
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { api, pdfUrl } from "../api";
+import { go } from "../App";
+import { Icon } from "../icons";
+import { Markdown } from "../components/Markdown";
+import type { ChatStatus, Conversation, LibrarySummary, Message, Source, TraceStep } from "../types";
+
+function starters(lib: LibrarySummary | null): string[] {
+  const names = lib?.models.map((m) => m.model) ?? [];
+  const has = (n: string) => names.includes(n);
+  const out: string[] = [];
+  if (has("Alcazar")) out.push("List the key features of the Hyundai Alcazar");
+  if (has("Alcazar") && has("Creta")) out.push("Compare the Alcazar and Creta on engine, safety, comfort and technology");
+  if (has("Alcazar")) out.push("What are the differences between the Alcazar variants?");
+  if (has("i20") && has("Aura")) out.push("Should I choose the i20 or the Aura for city driving with a small family?");
+  const rest = names.filter((n) => n !== "Unlabelled");
+  if (out.length < 4 && rest[0]) out.push(`List the key features of the ${rest[0]}`);
+  if (out.length < 4 && rest[0]) out.push(`Which ${rest[0]} variants have a sunroof?`);
+  if (out.length < 4 && rest.length > 1) out.push(`Compare the ${rest[0]} and ${rest[1]} on safety and technology`);
+  return out.slice(0, 4);
+}
+
+function relTime(iso: string) {
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 60) return "Just now";
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+}
+
+function describeStep(t: TraceStep): string {
+  switch (t.step) {
+    case "plan":
+      return `Read the question as: ${t.intent}${t.models?.length ? ` · ${t.models.join(", ")}` : ""}${t.aspects?.length ? ` · ${t.aspects.join(", ")}` : ""}${t.carried_context ? " (vehicle taken from your previous question)" : ""}`;
+    case "retrieve":
+      return `Searched ${t.model ? `the ${t.model} brochure` : "all brochures"} for “${t.query}” and found ${t.found} passage${t.found === 1 ? "" : "s"}`;
+    case "list_library": return "Checked which brochures are in your library";
+    case "fallback": return t.reason ?? "Used the built-in answer engine";
+    case "library": return "Looked for processed brochures; there are none yet";
+    default: return t.step;
+  }
+}
+
+const SUPPORT = {
+  full: { cls: "ok", icon: "check", text: "Backed by your brochures" },
+  partial: { cls: "warn", icon: "info", text: "Partly covered by your brochures" },
+  none: { cls: "bad", icon: "alert", text: "Not found in your brochures" },
+} as const;
+
+function SourceList({ sources, open, onToggle, flash }: { sources: Source[]; open: boolean; onToggle: (o: boolean) => void; flash: string | null }) {
+  return (
+    <details className="disclose" open={open} onToggle={(e) => onToggle((e.target as HTMLDetailsElement).open)}>
+      <summary><Icon name="file" size={16} />Sources ({sources.length})<Icon name="chevron" size={16} className="chev" /></summary>
+      <ol className="sources">
+        {sources.map((s) => (
+          <li key={s.id} id={`src-${s.id}-${s.doc_id}-${s.page}`} data-src={s.id} className={flash === s.id ? "flash" : ""}>
+            <div className="src-head">
+              <span className="cite static">{s.id.slice(1)}</span>
+              <strong>{s.model || s.doc_title}</strong>
+              <span className="muted">p.{s.page}{s.section ? ` · ${s.section}` : ""}</span>
+              <a className="src-open" href={pdfUrl(s.doc_id, s.page)} target="_blank" rel="noopener noreferrer">
+                Open page {s.page}<Icon name="external" size={14} />
+              </a>
+            </div>
+            <p className="src-snippet">{s.snippet}</p>
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
+
+function Assistant({ m }: { m: Message }) {
+  const [open, setOpen] = useState(false);
+  const [flash, setFlash] = useState<string | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const sup = m.support ? SUPPORT[m.support] : null;
+
+  const onCite = (id: string) => {
+    setOpen(true);
+    setFlash(id);
+    requestAnimationFrame(() => ref.current?.querySelector(`[data-src="${id}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+    setTimeout(() => setFlash(null), 1600);
+  };
+
+  return (
+    <article className="msg assistant" ref={ref} aria-label="Assistant answer">
+      <Markdown text={m.content} onCite={onCite} />
+      <footer className="msg-foot">
+        {sup && <span className={`pill ${sup.cls}`}><Icon name={sup.icon} size={14} />{sup.text}</span>}
+        <span className="pill plain" title={m.mode === "llm" ? "A language model wrote this from retrieved brochure passages" : "Assembled directly from retrieved brochure text, with no language model"}>
+          {m.mode === "llm" ? "Claude + brochure retrieval" : "Assembled from brochure text"}
+        </span>
+      </footer>
+      {m.sources.length > 0 && <SourceList sources={m.sources} open={open} onToggle={setOpen} flash={flash} />}
+      {m.trace.length > 0 && (
+        <details className="disclose">
+          <summary><Icon name="search" size={16} />How this was answered<Icon name="chevron" size={16} className="chev" /></summary>
+          <ul className="trace">{m.trace.map((t, i) => <li key={i}>{describeStep(t)}</li>)}</ul>
+        </details>
+      )}
+    </article>
+  );
+}
+
+export function Chat({ conversationId }: { conversationId: number | null }) {
+  const [convs, setConvs] = useState<Conversation[]>([]);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [lib, setLib] = useState<LibrarySummary | null>(null);
+  const [status, setStatus] = useState<ChatStatus | null>(null);
+  const [input, setInput] = useState("");
+  const [pending, setPending] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [showHistory, setShowHistory] = useState(false);
+  const threadRef = useRef<HTMLDivElement>(null);
+  const taRef = useRef<HTMLTextAreaElement>(null);
+  const skipLoad = useRef<number | null>(null);
+
+  const refreshConvs = useCallback(() => api.conversations().then(setConvs).catch(() => {}), []);
+
+  useEffect(() => {
+    refreshConvs();
+    api.library().then(setLib).catch(() => {});
+    api.status().then(setStatus).catch(() => {});
+  }, [refreshConvs]);
+
+  useEffect(() => {
+    if (conversationId === null) { setMessages([]); return; }
+    if (skipLoad.current === conversationId) { skipLoad.current = null; return; }
+    api.conversation(conversationId).then((c) => setMessages(c.messages)).catch((e) => { setError(e.message); setMessages([]); });
+  }, [conversationId]);
+
+  useEffect(() => {
+    threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages, pending]);
+
+  useEffect(() => {
+    const ta = taRef.current;
+    if (!ta) return;
+    ta.style.height = "auto";
+    ta.style.height = `${Math.min(ta.scrollHeight, 180)}px`;
+  }, [input]);
+
+  async function send(text: string) {
+    const q = text.trim();
+    if (!q || pending) return;
+    setError("");
+    setInput("");
+    setPending(q);
+    try {
+      let id = conversationId;
+      if (id === null) {
+        const c = await api.createConversation();
+        id = c.id;
+        skipLoad.current = id;
+        go(`/chat/${id}`);
+      }
+      const optimistic: Message = { id: -1, role: "user", content: q, sources: [], trace: [], support: "", mode: "", created_at: new Date().toISOString() };
+      setMessages((m) => [...m, optimistic]);
+      const res = await api.ask(id, q);
+      setMessages((m) => [...m.filter((x) => x.id !== -1), res.user_message, res.assistant_message]);
+      refreshConvs();
+    } catch (e) {
+      setMessages((m) => m.filter((x) => x.id !== -1));
+      setInput(q);
+      setError((e as Error).message);
+    } finally {
+      setPending(null);
+    }
+  }
+
+  const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(input); }
+  };
+
+  async function removeConv(id: number) {
+    await api.deleteConversation(id).catch(() => {});
+    if (id === conversationId) go("/chat");
+    refreshConvs();
+  }
+
+  const empty = messages.length === 0 && !pending;
+  const noDocs = lib !== null && lib.ready_documents === 0;
+  const prompts = starters(lib);
+
+  return (
+    <div className="chat">
+      <aside className={`history ${showHistory ? "open" : ""}`} aria-label="Conversations">
+        <div className="history-head">
+          <h2>Conversations</h2>
+          <button className="btn sm ghost" onClick={() => { go("/chat"); setShowHistory(false); }}><Icon name="plus" size={16} />New</button>
+        </div>
+        {convs.length === 0 ? <p className="muted pad">Your questions will be saved here.</p> : (
+          <ul>
+            {convs.map((c) => (
+              <li key={c.id} className={c.id === conversationId ? "active" : ""}>
+                <a href={`#/chat/${c.id}`} onClick={() => setShowHistory(false)} aria-current={c.id === conversationId ? "page" : undefined}>
+                  <span className="t">{c.title}</span><small>{relTime(c.updated_at)}</small>
+                </a>
+                <button className="icon-btn" onClick={() => removeConv(c.id)} aria-label={`Delete conversation ${c.title}`}><Icon name="trash" size={16} /></button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </aside>
+
+      <section className="thread-wrap">
+        <div className="chat-bar">
+          <button className="btn sm ghost history-toggle" aria-expanded={showHistory} onClick={() => setShowHistory((s) => !s)}>
+            <Icon name="history" size={16} />History
+          </button>
+          {status && (
+            <span className="engine" title={`Embeddings: ${status.embedder}`}>
+              {status.llm ? "Claude answers, grounded in your brochures" : "Answers assembled directly from brochure text"}
+            </span>
+          )}
+        </div>
+
+        <div className="thread" ref={threadRef} role="log" aria-live="polite" aria-label="Conversation">
+          {empty && (
+            <div className="welcome">
+              <h1>{noDocs ? "Add a brochure to get started" : "What would you like to know?"}</h1>
+              {noDocs ? (
+                <>
+                  <p>The assistant answers only from brochures you upload, so there is nothing to search yet.</p>
+                  <button className="btn primary" onClick={() => go("/library")}><Icon name="upload" size={18} />Upload brochures</button>
+                </>
+              ) : (
+                <>
+                  <p>Ask about features, specs, variants or which model fits a customer. Answers cite the brochure page.</p>
+                  <div className="starters">
+                    {prompts.map((p) => <button key={p} className="starter" onClick={() => send(p)}>{p}</button>)}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {messages.map((m, i) =>
+            m.role === "user" ? (
+              <div key={`${m.id}-${i}`} className="msg user"><p>{m.content}</p></div>
+            ) : (
+              <Assistant key={`${m.id}-${i}`} m={m} />
+            ),
+          )}
+
+          {pending && (
+            <article className="msg assistant thinking" aria-busy="true" aria-label="Searching brochures">
+              <p className="muted">Searching your brochures…</p>
+              <span className="skeleton w90" /><span className="skeleton w70" /><span className="skeleton w50" />
+            </article>
+          )}
+        </div>
+
+        <form className="composer" onSubmit={(e) => { e.preventDefault(); send(input); }}>
+          {error && <p className="note bad" role="alert"><Icon name="alert" size={16} />{error}</p>}
+          <div className="composer-box">
+            <textarea ref={taRef} rows={1} value={input} maxLength={2000} onChange={(e) => setInput(e.target.value)} onKeyDown={onKey}
+              placeholder={noDocs ? "Upload a brochure first" : "Ask about a model, a variant, or a comparison"} aria-label="Your question" disabled={noDocs} />
+            <button className="btn primary send" type="submit" disabled={!input.trim() || !!pending || noDocs} aria-label="Send question">
+              <Icon name="send" size={18} />
+            </button>
+          </div>
+          <small className="muted foot">Enter to send, Shift+Enter for a new line. Answers come only from your uploaded brochures.</small>
+        </form>
+      </section>
+    </div>
+  );
+}

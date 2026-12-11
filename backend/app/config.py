@@ -1,0 +1,49 @@
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
+
+    # Storage
+    database_url: str = f"sqlite:///{(BASE_DIR / 'data' / 'autoinsight.db').as_posix()}"
+    upload_dir: str = str(BASE_DIR / "data" / "uploads")
+    max_upload_mb: int = 25
+
+    # Auth
+    allow_signup: bool = True
+    session_days: int = 14
+    cookie_secure: bool | None = None  # None = auto (secure when request is https)
+    demo_email: str | None = None
+    demo_password: str | None = None
+
+    # LLM (optional). Without a key the agent runs in grounded "extractive" mode.
+    anthropic_api_key: str | None = None
+    anthropic_model: str = "claude-sonnet-5-5"
+    agent_max_steps: int = 6
+
+    # Embeddings: auto | fastembed | hashing
+    embedding_backend: str = "auto"
+    fastembed_model: str = "BAAI/bge-small-en-v1.5"
+
+    # Retrieval
+    top_k: int = 8
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    # Frontend build served by the API in production
+    frontend_dist: str = str(BASE_DIR.parent / "frontend" / "dist")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    s = Settings()
+    Path(s.upload_dir).mkdir(parents=True, exist_ok=True)
+    if s.database_url.startswith("sqlite:///"):
+        Path(s.database_url.replace("sqlite:///", "", 1)).parent.mkdir(parents=True, exist_ok=True)
+    return s

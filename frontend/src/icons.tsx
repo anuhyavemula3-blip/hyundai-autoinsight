@@ -1,0 +1,47 @@
+import type { ReactNode, SVGProps } from "react";
+
+// One drawn icon set: 20px grid, 1.75 stroke, round caps. Paths authored for this app.
+const paths: Record<string, ReactNode> = {
+  chat: <path d="M4 5.5A2.500 2.500 0 0 1 6.500 3h7A2.500 2.500 0 0 1 16 5.500v5a2.500 2.500 0 0 1-2.500 2.500H9l-3.500 3v-3A2.500 2.500 0 0 1 4 10.500z" />,
+  library: <><path d="M4 4.500h3.500v11H4z" /><path d="M9 4.500h3.500v11H9z" /><path d="m14.200 5.200 3-.8 2 10.600-3 .8z" transform="translate(-1.500 .5)" /></>,
+  upload: <><path d="M10 13V4.500" /><path d="m6.500 7.500 3.500-3.500 3.500 3.500" /><path d="M4 12.500v2A1.500 1.500 0 0 0 5.500 16h9a1.500 1.500 0 0 0 1.500-1.500v-2" /></>,
+  file: <><path d="M6 3h5.500L15 6.500V16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" /><path d="M11.500 3v3.500H15" /></>,
+  send: <><path d="M10 15.500V5" /><path d="m5.500 9.500 4.500-4.500 4.500 4.500" /></>,
+  plus: <><path d="M10 4.500v11" /><path d="M4.500 10h11" /></>,
+  trash: <><path d="M4.500 6h11" /><path d="M8 6V4.500h4V6" /><path d="m6 6 .6 9a1 1 0 0 0 1 .9h4.800a1 1 0 0 0 1-.9l.6-9" /></>,
+  retry: <><path d="M15.500 10a5.500 5.500 0 1 1-1.600-3.900" /><path d="M15.500 4v3h-3" /></>,
+  edit: <><path d="m4 16 .6-3L13 4.600a1.400 1.400 0 0 1 2 0l.4.4a1.400 1.400 0 0 1 0 2L7 15.400z" /><path d="m11.500 6 2.500 2.500" /></>,
+  external: <><path d="M8 5H5.500A1.500 1.500 0 0 0 4 6.500v8A1.500 1.500 0 0 0 5.500 16h8a1.500 1.500 0 0 0 1.500-1.500V12" /><path d="M11 4h5v5" /><path d="M16 4 9.500 10.500" /></>,
+  check: <path d="m4.500 10.500 3.500 3.500 7.500-8" />,
+  alert: <><path d="M10 3.500 17 16H3z" /><path d="M10 8.500v3" /><path d="M10 13.800v.1" /></>,
+  info: <><circle cx="10" cy="10" r="6.500" /><path d="M10 9.500v4" /><path d="M10 6.800v.1" /></>,
+  x: <><path d="m5.500 5.500 9 9" /><path d="m14.500 5.500-9 9" /></>,
+  logout: <><path d="M8 4H5.500A1.500 1.500 0 0 0 4 5.500v9A1.500 1.500 0 0 0 5.500 16H8" /><path d="M12 6.500 15.500 10 12 13.500" /><path d="M15.500 10H8" /></>,
+  eye: <><path d="M2.500 10S5 5 10 5s7.500 5 7.500 5-2.500 5-7.500 5-7.500-5-7.500-5z" /><circle cx="10" cy="10" r="2.200" /></>,
+  eyeOff: <><path d="M3 3l14 14" /><path d="M8.200 5.200A7 7 0 0 1 10 5c5 0 7.500 5 7.500 5a12 12 0 0 1-2.200 2.800M6 6.400A11.500 11.500 0 0 0 2.500 10S5 15 10 15c1 0 2-.2 2.800-.6" /></>,
+  history: <><path d="M3.500 10a6.500 6.500 0 1 0 2-4.700" /><path d="M3.500 4v3.500H7" /><path d="M10 6.500V10l2.500 1.500" /></>,
+  search: <><circle cx="9" cy="9" r="4.500" /><path d="m12.500 12.500 3.500 3.500" /></>,
+  spark: <path d="M10 3.500v4M10 12.500v4M3.500 10h4M12.500 10h4" />,
+  chevron: <path d="m7 8 3 3 3-3" />,
+};
+
+export type IconName = keyof typeof paths;
+
+export function Icon({ name, size = 20, ...rest }: { name: IconName; size?: number } & Omit<SVGProps<SVGSVGElement>, "name">) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.75}
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" {...rest}>
+      {paths[name]}
+    </svg>
+  );
+}
+
+export function Logo({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="var(--accent)" />
+      <path d="M7 21.500c3-.2 4.400-3 6-7s3.200-6 5.500-6c2.500 0 3.500 2.500 6.500 2.500" fill="none" stroke="#fff" strokeWidth="2.400" strokeLinecap="round" />
+      <circle cx="24.500" cy="21.500" r="2.200" fill="#7FC4F2" />
+    </svg>
+  );
+}
