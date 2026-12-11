@@ -30,3 +30,20 @@ tmp/
 brochures/
 *.pdf
 !backend/tests/fixtures/.gitkeep
+
+# Credentials and connection strings must never be committed
+DATABASE_URL*
+*_URL.txt
+*.pgpass
+.pgpass
+pgpass.conf
+*secret*
+*credential*
+*password*.txt
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+.netrc
+service-account*.json

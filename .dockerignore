@@ -1,0 +1,26 @@
+# Keep secrets and local data out of the Docker build context (the image copies only backend/app and frontend/).
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+DATABASE_URL*
+*_URL.txt
+*.pgpass
+*secret*
+*credential*
+*.pem
+*.key
+*.p12
+*.pfx
+brochures/
+*.pdf
+backend/data/
+backend/.venv/
+backend/tests/
+**/node_modules
+**/__pycache__
+**/*.log
+**/dist
+.vscode
+.idea

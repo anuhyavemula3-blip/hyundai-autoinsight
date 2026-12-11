@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -44,6 +45,16 @@ class Settings(BaseSettings):
     # Frontend build served by the API in production
     frontend_dist: str = str(BASE_DIR.parent / "frontend" / "dist")
 
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _clean_database_url(cls, v):
+        """Tolerate a connection string pasted with quotes, a `DATABASE_URL=` prefix, or stray line breaks/spaces."""
+        if not isinstance(v, str):
+            return v
+        v = re.sub(r"\s+", "", v)
+        v = re.sub(r"^(?:export)?DATABASE_URL=", "", v, flags=re.I).strip("'\"")
+        return v or f"sqlite:///{(BASE_DIR / 'data' / 'autoinsight.db').as_posix()}"
 
     @field_validator("gemini_api_key", "anthropic_api_key", mode="before")
     @classmethod

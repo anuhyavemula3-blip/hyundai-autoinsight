@@ -27,6 +27,8 @@ def get_engine():
         kwargs: dict = {"pool_pre_ping": True}
         if url.startswith("sqlite"):
             kwargs["connect_args"] = {"check_same_thread": False, "timeout": 30}
+        else:
+            kwargs["connect_args"] = {"prepare_threshold": None}  # safe behind PgBouncer-style poolers (Neon, Supabase)
         _engine = create_engine(url, **kwargs)
         if url.startswith("sqlite"):
 
