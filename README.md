@@ -6,7 +6,7 @@ An AI automotive consultant that answers questions about Hyundai vehicles **only
 
 | | |
 |---|---|
-| **Repository** | _add your GitHub URL here_ |
+| **Repository** | https://github.com/anuhyavemula3-blip/hyundai-autoinsight |
 | **Live app** | _add your deployed URL here_ (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)) |
 | **Demo video** | _add your video URL here_ (script: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)) |
 | **Reviewer login** | create an account on the sign-in screen, or use the seeded `DEMO_EMAIL` / `DEMO_PASSWORD` from your deployment's env vars |
