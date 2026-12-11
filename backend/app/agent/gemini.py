@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 
 import httpx
@@ -55,8 +56,8 @@ REASONS = {
 }
 
 
-_cooldown: dict[str, float] = {}  # model -> monotonic time until which it is skipped after a quota error
-COOLDOWN_S = 90
+_cooldown: dict[str, float] = {}  # model -> monotonic time until which it is skipped after a failure
+COOLDOWN_S = {"rate_limited": 90, "timeout": 300, "unavailable": 60}  # slow models are not retried on every question
 
 
 class GeminiError(Exception):
@@ -100,15 +101,11 @@ def _generate(client: httpx.Client, model: str, key: str, payload: dict, deadlin
             body = {}
         msg = str((body.get("error") or {}).get("message", ""))[:200]
         if r.status_code == 429:
-            wait = _retry_delay(body)
-            if attempt == 1 and wait is not None and wait <= 8 and time.monotonic() + wait < deadline:
-                time.sleep(wait + 0.25)
-                continue
-            raise GeminiError("rate_limited", msg)
+            raise GeminiError("rate_limited", msg)  # no waiting: the next model answers instead
         if r.status_code in (401, 403):
             raise GeminiError("auth", msg)
-        if r.status_code in RETRY_STATUS and attempt < 3 and time.monotonic() + attempt * 1.5 < deadline:
-            time.sleep(attempt * 1.5)
+        if r.status_code in RETRY_STATUS and attempt < 2 and time.monotonic() + 1 < deadline:
+            time.sleep(1)
             continue
         raise GeminiError("unavailable" if r.status_code in RETRY_STATUS else "error", f"HTTP {r.status_code} {msg}")
 
@@ -130,8 +127,8 @@ def answer(idx: UserIndex, question: str, history: list[dict], library: list[dic
     skipped: list[str] = []
     now = time.monotonic()
     live = [m for m in models if _cooldown.get(m, 0) <= now]
-    skipped = [f"{m}: {REASONS['rate_limited']} moments ago" for m in models if m not in live]
-    models = live or models[-1:]  # never skip everything
+    skipped = [f"{m}: skipped, it failed moments ago" for m in models if m not in live]
+    models = live or models[:1]  # never skip everything
     for i, model in enumerate(models):
         try:
             res = _answer_with(model, idx, question, history, library)
@@ -144,8 +141,8 @@ def answer(idx: UserIndex, question: str, history: list[dict], library: list[dic
                     e.args = (f"{'; '.join(skipped)}; {e}",)
                 raise
             skipped.append(f"{model}: {e.reason}")
-            if e.kind == "rate_limited":
-                _cooldown[model] = time.monotonic() + COOLDOWN_S
+            if e.kind in COOLDOWN_S:
+                _cooldown[model] = time.monotonic() + COOLDOWN_S[e.kind]
             log.warning("gemini model %s failed (%s); trying next", model, e.kind)
     raise GeminiError("error")  # unreachable
 
@@ -154,7 +151,7 @@ def _answer_with(model: str, idx: UserIndex, question: str, history: list[dict],
     s = get_settings()
     key = s.gemini_api_key or ""
     book, trace = SourceBook(), []
-    deadline = time.monotonic() + 100
+    deadline = time.monotonic() + 60
     contents: list[dict] = [
         {"role": "user" if m["role"] == "user" else "model", "parts": [{"text": m["content"]}]} for m in history[-8:]
     ]
@@ -189,6 +186,17 @@ def _answer_with(model: str, idx: UserIndex, question: str, history: list[dict],
             payload["tools"] = TOOLS
         return _generate(client, model, key, payload, deadline)
 
+    # Retrieve once up front (no model round trip) so the first call can usually answer directly; the model
+    # may still call search_brochures for anything missing. Comparisons get one search per vehicle named.
+    named = [m for m in {str(x.get("model", "")) for x in library if isinstance(x, dict)} if m and m != "Unlabelled" and m.lower() in question.lower()]
+    seeded = [run_tool("search_brochures", {"query": question, "models": [m], "top_k": 6}) for m in named[:3]] or [
+        run_tool("search_brochures", {"query": question})
+    ]
+    contents[-1]["parts"][0]["text"] = (
+        f"{question}\n\nPassages already retrieved from the brochures for this question (cite them as [S#]; "
+        "call search_brochures only if something is missing):\n\n" + "\n\n---\n\n".join(seeded)
+    )
+
     final_text = ""
     with httpx.Client(timeout=s.gemini_timeout) as client:
         for _ in range(s.agent_max_steps):
@@ -209,7 +217,8 @@ def _answer_with(model: str, idx: UserIndex, question: str, history: list[dict],
 
     if not final_text.strip():
         raise GeminiError("error", "empty answer")
-    if not book.items:  # the model never consulted the brochures: nothing it says is grounded
+    claims_support = re.search(r"SUPPORT:\s*(full|partial)", final_text, re.I) is not None
+    if not book.items or (claims_support and not re.search(r"\[S\d+", final_text)):  # nothing cited: not grounded
         res = finalize(book, trace, "I can't find this in your uploaded brochures, so I won't guess.\nSUPPORT: none", "gemini", model)
         return res
     return finalize(book, trace, final_text, "gemini", model)

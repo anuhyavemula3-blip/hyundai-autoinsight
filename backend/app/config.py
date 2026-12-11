@@ -26,9 +26,9 @@ class Settings(BaseSettings):
 
     # LLM (optional). Gemini is the primary model; Claude is a second option; with neither the agent runs in grounded "extractive" mode.
     gemini_api_key: str | None = None
-    gemini_model: str = "gemini-3.8-flash"  # free-tier model; override with GEMINI_MODEL
-    gemini_fallback_models: str = "gemini-3.6-flash,gemini-3.5-flash-lite"  # tried in order when the main model is rate-limited/overloaded
-    gemini_timeout: float = 45.0
+    gemini_model: str = "gemini-3.5-flash-lite"  # fastest reliable free-tier model; override with GEMINI_MODEL
+    gemini_fallback_models: str = "gemini-3.6-flash,gemini-3.8-flash"  # tried in order when the main model is rate-limited/overloaded
+    gemini_timeout: float = 25.0  # per request; a slower model is skipped, not waited for
     anthropic_api_key: str | None = None
     anthropic_model: str = "claude-sonnet-5-5"
     agent_max_steps: int = 6

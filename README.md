@@ -7,7 +7,7 @@ An AI automotive consultant that answers questions about Hyundai vehicles **only
 | | |
 |---|---|
 | **Repository** | https://github.com/anuhyavemula3-blip/hyundai-autoinsight |
-| **Live app** | _pending first deploy: replace with `https://<your-service>.onrender.com` (free Render instance; the first request after idle takes about a minute to wake)_ |
+| **Live app** | https://hyundai-autoinsight.onrender.com (free Render instance: the first request after ~15 minutes idle takes about a minute to wake) |
 | **Demo video** | _add your video URL here_ (script: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)) |
 | **Reviewer login** | the account set by `DEMO_EMAIL` / `DEMO_PASSWORD` on the deployment (share it with reviewers privately; it is never stored in Git), or create an account on the sign-in screen. The four brochures are pre-loaded by `scripts/seed_reviewer.py` |
 
