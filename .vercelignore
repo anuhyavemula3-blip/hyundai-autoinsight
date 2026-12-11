@@ -1,0 +1,7 @@
+brochures/
+backend/.venv/
+backend/data/
+backend/tests/
+*.pdf
+.env*
+frontend/node_modules/

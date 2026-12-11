@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -15,7 +16,7 @@ class Settings(BaseSettings):
 
     # Storage
     database_url: str = f"sqlite:///{(BASE_DIR / 'data' / 'autoinsight.db').as_posix()}"
-    upload_dir: str = str(BASE_DIR / "data" / "uploads")
+    upload_dir: str = "/tmp/uploads" if os.environ.get("VERCEL") else str(BASE_DIR / "data" / "uploads")  # PDFs live in the database; this is a cache
     max_upload_mb: int = 25
 
     # Auth

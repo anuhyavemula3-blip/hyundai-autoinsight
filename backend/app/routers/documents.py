@@ -25,8 +25,14 @@ router = APIRouter(prefix="/api", tags=["documents"])
 _pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="ingest")
 
 
+SERVERLESS = bool(os.environ.get("VERCEL"))  # functions freeze after responding, so background threads never finish
+
+
 def enqueue(doc_id: int) -> None:
-    _pool.submit(process_document, doc_id)
+    if SERVERLESS:
+        process_document(doc_id)  # index inside the request; the PDF is small and the function allows 60 s
+    else:
+        _pool.submit(process_document, doc_id)
 
 
 def doc_out(d: Document) -> dict:

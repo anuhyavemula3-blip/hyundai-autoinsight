@@ -35,7 +35,8 @@ def _seed_demo_user() -> None:
 async def lifespan(_: FastAPI):
     init_db()
     _seed_demo_user()
-    documents.requeue_unfinished()
+    if not documents.SERVERLESS:
+        documents.requeue_unfinished()
     yield
 
 
