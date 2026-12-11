@@ -41,18 +41,10 @@ export function Auth({ onAuthed }: { onAuthed: (u: User) => void }) {
         </div>
 
         <div className="auth-pitch">
-          <h1 className="reveal" style={{ ["--d" as string]: "120ms" }}>
-            Answers from the <em>brochure</em>, not from memory.
-          </h1>
-          <p className="reveal" style={{ ["--d" as string]: "240ms" }}>
-            Upload Hyundai brochures, then ask about features, variants and trade-offs. Every answer cites the page it
-            came from, and says so plainly when the brochures don&rsquo;t cover something.
+          <h1 className="reveal" style={{ ["--d" as string]: "120ms" }}>Your intelligent automotive assistant.</h1>
+          <p className="tagline reveal" style={{ ["--d" as string]: "260ms" }}>
+            <span>Explore.</span> <span>Compare.</span> <span>Discover.</span>
           </p>
-          <ul className="readout reveal" style={{ ["--d" as string]: "360ms" }}>
-            <li><span>01</span>Spec comparisons as tables</li>
-            <li><span>02</span>Variant-by-variant differences</li>
-            <li><span>03</span>Recommendations from a customer&rsquo;s needs</li>
-          </ul>
         </div>
 
         <p className="auth-fine">Independent tool. Not affiliated with or endorsed by Hyundai Motor.</p>
