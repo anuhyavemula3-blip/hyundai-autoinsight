@@ -55,6 +55,10 @@ REASONS = {
 }
 
 
+_cooldown: dict[str, float] = {}  # model -> monotonic time until which it is skipped after a quota error
+COOLDOWN_S = 90
+
+
 class GeminiError(Exception):
     def __init__(self, kind: str, detail: str = ""):
         super().__init__(detail or kind)
@@ -120,8 +124,35 @@ def _parts(resp: dict) -> tuple[dict, list[dict]]:
 
 
 def answer(idx: UserIndex, question: str, history: list[dict], library: list[dict]) -> AgentResult:
+    """Try the configured model, then the free-tier fallbacks if it is rate-limited or overloaded (quota is per model)."""
     s = get_settings()
-    key, model = s.gemini_api_key or "", s.gemini_model
+    models = [s.gemini_model] + [m.strip() for m in s.gemini_fallback_models.split(",") if m.strip() and m.strip() != s.gemini_model]
+    skipped: list[str] = []
+    now = time.monotonic()
+    live = [m for m in models if _cooldown.get(m, 0) <= now]
+    skipped = [f"{m}: {REASONS['rate_limited']} moments ago" for m in models if m not in live]
+    models = live or models[-1:]  # never skip everything
+    for i, model in enumerate(models):
+        try:
+            res = _answer_with(model, idx, question, history, library)
+            if skipped:
+                res.trace.insert(0, {"step": "fallback", "reason": f"{'; '.join(skipped)}; answered with {model} instead"})
+            return res
+        except GeminiError as e:
+            if e.kind not in ("rate_limited", "unavailable", "timeout") or i == len(models) - 1:
+                if skipped:
+                    e.args = (f"{'; '.join(skipped)}; {e}",)
+                raise
+            skipped.append(f"{model}: {e.reason}")
+            if e.kind == "rate_limited":
+                _cooldown[model] = time.monotonic() + COOLDOWN_S
+            log.warning("gemini model %s failed (%s); trying next", model, e.kind)
+    raise GeminiError("error")  # unreachable
+
+
+def _answer_with(model: str, idx: UserIndex, question: str, history: list[dict], library: list[dict]) -> AgentResult:
+    s = get_settings()
+    key = s.gemini_api_key or ""
     book, trace = SourceBook(), []
     deadline = time.monotonic() + 100
     contents: list[dict] = [

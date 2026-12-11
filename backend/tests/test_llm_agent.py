@@ -1,3 +1,4 @@
+import pytest
 """Exercises the Claude tool-use loop with a scripted fake client (no network, no API key)."""
 from types import SimpleNamespace as NS
 
@@ -123,7 +124,7 @@ def test_gemini_rate_limit_falls_back_gracefully(authed, library, monkeypatch):
     from app.agent import core, gemini
 
     limited = FakeResp(429, {"error": {"message": "quota", "details": [{"retryDelay": "60s"}]}})
-    monkeypatch.setattr(gemini.httpx, "Client", _gem_client([limited], []))
+    monkeypatch.setattr(gemini.httpx, "Client", _gem_client([limited, limited, limited], []))
     monkeypatch.setattr(get_settings(), "gemini_api_key", "test-key")
     monkeypatch.setattr(get_settings(), "anthropic_api_key", None)
     with session_factory()() as db:
@@ -137,3 +138,28 @@ def test_placeholder_key_is_not_a_key():
     from app.config import Settings
 
     assert Settings(gemini_api_key="your-gemini-api-key-here").gemini_api_key is None
+
+
+def test_gemini_switches_to_fallback_model_on_quota(authed, library, monkeypatch):
+    from app.agent import gemini
+
+    with session_factory()() as db:
+        idx = get_index(db, db.query(User).filter_by(email="tester@example.com").one().id)
+    seen = []
+    quota = FakeResp(429, {"error": {"message": "quota", "details": [{"retryDelay": "60s"}]}})
+    script = [quota, FakeResp(200, _gem_call(query="Alcazar airbags", models=["Alcazar"])), FakeResp(200, _gem_text("6 airbags [S1].\nSUPPORT: full"))]
+    monkeypatch.setattr(gemini.httpx, "Client", _gem_client(script, seen))
+    monkeypatch.setattr(get_settings(), "gemini_api_key", "test-key")
+    res = gemini.answer(idx, "Airbags in the Alcazar?", [], [])
+    assert res.mode == "llm" and res.sources
+    assert res.trace[0]["step"] == "fallback" and res.trace[1]["provider"] == "gemini"
+    assert "gemini-3.6-flash" in seen[1][0] and get_settings().gemini_model in seen[0][0]
+
+
+@pytest.fixture(autouse=True)
+def _reset_gemini_cooldown():
+    from app.agent import gemini
+
+    gemini._cooldown.clear()
+    yield
+    gemini._cooldown.clear()

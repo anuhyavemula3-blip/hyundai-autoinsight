@@ -8,6 +8,7 @@ os.environ["DATABASE_URL"] = f"sqlite:///{Path(_tmp, 'test.db').as_posix()}"
 os.environ["UPLOAD_DIR"] = str(Path(_tmp, "uploads"))
 os.environ["EMBEDDING_BACKEND"] = "hashing"
 os.environ["ANTHROPIC_API_KEY"] = ""
+os.environ["GEMINI_API_KEY"] = ""  # tests never call a live model, whatever is in .env
 os.environ["FRONTEND_DIST"] = str(Path(_tmp, "nodist"))
 
 import pytest  # noqa: E402

@@ -114,9 +114,11 @@ def finalize(book: SourceBook, trace: list[dict], final_text: str, provider: str
     if m:
         support = m.group(1).lower()
         final_text = (final_text[: m.start()] + final_text[m.end():]).rstrip()
+    # models sometimes write [S1, S2] or [S1][S2]; normalise to one label per bracket before validating
+    final_text = re.sub(r"\[(S\d+(?:\s*[,;]\s*S\d+)+)\]", lambda m: "".join(f"[{x.strip()}]" for x in re.split(r"[,;]", m.group(1))), final_text)
     final_text = book.strip_unknown(final_text).strip()
     cited = book.cited(final_text)
-    if not cited and support == "full":
-        support = "partial"
+    if not cited:
+        support = "none"  # nothing in the answer is backed by a retrieved passage
     trace.insert(0, {"step": "model", "provider": provider, "model": model})
     return AgentResult(final_text, cited, trace, support, "llm")
